@@ -65,7 +65,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version: "1.26.10"
+          go-version: "1.26.12"
           cache: true
 
       - name: gofmt check
@@ -151,7 +151,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version: "1.26.10"
+          go-version: "1.26.12"
           cache: true
 
       - name: Build
@@ -203,9 +203,9 @@ jobs:
         uses: actions/setup-go@v7
         with:
           # Pin to the version the project targets. AGENTS.md §1
-          # says Go 1.26.10; the action's `go-version` accepts a
+          # says Go 1.26.12; the action's `go-version` accepts a
           # patch version.
-          go-version: "1.26.10"
+          go-version: "1.26.12"
           cache: true
 
       - name: go vet
