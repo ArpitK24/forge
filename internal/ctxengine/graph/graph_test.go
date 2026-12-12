@@ -19,7 +19,11 @@ func TestExpand(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []Candidate{{ID: "auth", Score: .65}, {ID: "route", Score: .65}, {ID: "db", Score: .4225}}
+	want := []Candidate{
+		{ID: "auth", Score: .65, Seed: "login", Path: []Edge{edges[0]}},
+		{ID: "route", Score: .65, Seed: "login", Path: []Edge{edges[2]}},
+		{ID: "db", Score: .4225, Seed: "login", Path: []Edge{edges[0], edges[1]}},
+	}
 	got, err := g.Expand(context.Background(), map[string]float64{"login": 1}, DefaultOptions())
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v, %v; want %v", got, err, want)
@@ -53,7 +57,7 @@ func TestLimitsAndCopies(t *testing.T) {
 	}
 	o := DefaultOptions()
 	o.MaxNeighbors = 1
-	o.MaxCandidates = 1
+	o.MaxCandidates = 2
 	got, err := g.Expand(context.Background(), map[string]float64{"a": 1}, o)
 	if err != nil || len(got) != 1 || got[0].ID != "b" {
 		t.Fatalf("unexpected result %v, %v", got, err)
