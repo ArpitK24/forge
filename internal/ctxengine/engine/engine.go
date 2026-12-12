@@ -201,16 +201,7 @@ func (e *Engine) read(p string) (string, bool) {
 
 // Render wraps a pack in the <forge-context> block the model sees.
 func Render(turn, budget int, res retrieve.Result) string {
-	if res.Pack.Text == "" {
-		return ""
-	}
-	var b strings.Builder
-	fmt.Fprintf(&b, "<forge-context turn=%d budget=%d tokens=%d>\n", turn, budget, res.Pack.Tokens)
-	b.WriteString("Repository context ranked for this task by Forge's context engine. ")
-	b.WriteString("Excerpts may be partial (\"...\" marks elided code) and can be stale after edits; Read a file before editing it.\n")
-	b.WriteString(res.Pack.Text)
-	b.WriteString("</forge-context>")
-	return b.String()
+	return retrieve.RenderPack(turn, budget, res.Pack)
 }
 
 // QueryFromMessages turns the conversation into a retrieval query: the

@@ -159,8 +159,38 @@ were inserted. Then:
 | `b0` | No engine: today's Forge. Empty ranking and pack, so every retrieval metric is 0 by definition. It is recorded so later milestones pair against it. |
 | `b1-1k`, `b1-4k` | Aider-style repo map in pure Go. Definition tags from `symbols`, reference tags = identifier occurrences; an edge R→D for each identifier D defines and R references, weighted `mul·√refs` (×10 mentioned in the issue, ×10 long compound names, ×0.1 `_private`, ×0.1 defined in >5 files). PageRank (d=0.85) personalized toward files whose path, base name or stem the issue mentions, or that define a mentioned identifier. Files are ranked by PageRank; definitions by the rank their in-edges carry. The map lists top definitions' first lines under their file headers up to 1k or 4k tokens. Go and Python files only. |
 | `b2` | Full-file grep. BM25 (k1=1.2, b=0.75) over query terms; documents are path terms + content terms; identifiers are split on snake_case and camelCase (acronyms kept, compound kept as an extra term), stopwords dropped. Symbols are ranked by a second BM25 over symbol bodies. Whole files are packed greedily in rank order, skipping any that would overflow the budget. |
-
 | `m1` | Milestone 1 retriever (`retrieve/m1.go`), the ranker behind `--context-engine`. The corpus is loaded into an in-memory copy of the real index (`index` package: SQLite/FTS5, the same code that maintains `.forge/index/index.db`). Chunks are symbols (spans from `symbols`, so ids match the gold sets; Go signatures from `go/parser`), each code file's top-level "header", and 60-line windows of files without an extractor. FTS5 `bm25()` over three columns (path ×1, symbol name ×2, body ×1) of identifier-split terms; files score a decayed sum of their 3 best chunks (1, 0.5, 0.25); files the session read or edited, Grep paths/patterns and `file:line` references in tool output add an activity boost (decay 0.7 per turn; recorded trajectories are not in the eval yet, so it is 0 here). The pack takes chunk bodies in score order from the top 10 files while they fit and score at least 0.6 of the best chunk (a body over 25% of the budget is shown as its signature), then up to 5 signature lines per file for further matches. `gold_in_pack` counts a file only when at least one body from it is packed; signature-only files do not count. |
+| `m2` | Experimental graph-aware ranking and context packing. Select it explicitly with `--baseline m1,m2`. Runtime retrieval and the default evaluation list are unchanged. |
+
+### M2.4 development comparison
+
+```sh
+CGO_ENABLED=0 go build -o forge-eval ./cmd/forge
+./forge-eval eval retrieval --dataset internal --repo ArpitK24/forge=. --no-fetch --strict --baseline m1,m2 --budget 8192 --jobs 4 --out comparison.json
+```
+
+The experimental score is `0.6 L + 0.3 G + 0.1 A`. Lexical and activity
+scores use their positive maxima, with missing channels set to zero. File
+ranking retains M1's decayed lexical aggregation and the strongest graph
+path per file. Graph scores retain hop and hub penalties. Each reverse
+step receives a factor of 0.25 to limit fan-in from common dependencies.
+Symbol ranking also divides graph evidence by the square root of the seed
+count so broad prompts promote fewer incidental neighbors.
+
+Packing prioritizes a lexical match and a graph-only discovery, allows
+one extra file slot for graph context and tries to cover separate files
+before filling them out. The M1 packer supplies source labels, body
+limits and signature fallback. The budget includes the rendered wrapper.
+The evaluation field `pack_tokens` measures the excerpts alone as in M1.
+When graph data is absent, unavailable or stale, M2 calls M1 directly.
+If the wrapper would overflow, M1 runs again with the reserved space
+deducted. Cancellation is propagated.
+
+The 34 internal Go tasks were used for tuning. File Recall@5 rose from
+71.5% to 75.4% (paired 95% interval for the difference, −1.0 to +11.8
+percentage points). Function Recall@10 was 57.5% for both. Body-based
+gold-in-pack went from 73.6% to 74.2%, with mean pack size increasing
+from 4,096 to 4,418 estimated tokens. Held-out validation is pending.
 
 All baselines index the same corpus: files with a source, build or prose
 extension, ≤1 MiB, not binary, outside `vendor/` and `node_modules/`.
