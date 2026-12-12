@@ -44,6 +44,7 @@ type parsed struct {
 	binary  bool
 	chunks  []Chunk
 	facts   []symbolFacts
+	module  string
 	prev    *fileRow
 	touched bool // only mtime/size changed
 	err     error
@@ -220,6 +221,11 @@ func (s *Store) apply(ctx context.Context, src Source, list []FileStat, rows map
 		if err := needEpoch(); err != nil {
 			return st, err
 		}
+		if p == "go.mod" {
+			if err := w.setModule(ctx, ""); err != nil {
+				return st, err
+			}
+		}
 		if err := w.deleteFile(ctx, rows[p].id); err != nil {
 			return st, err
 		}
@@ -308,6 +314,9 @@ func parseOne(src Source, st FileStat, prev *fileRow) parsed {
 		p.binary = true
 		return p
 	}
+	if st.Path == "go.mod" {
+		p.module = moduleName(b)
+	}
 	p.chunks = Chunks(st.Path, b)
 	p.facts = extractFacts(st.Path, b, p.chunks)
 	return p
@@ -391,6 +400,11 @@ func (w *writer) deleteFile(ctx context.Context, fileID int64) error {
 }
 
 func (w *writer) putFile(ctx context.Context, r parsed, epoch int64) error {
+	if r.stat.Path == "go.mod" {
+		if err := w.setModule(ctx, r.module); err != nil {
+			return err
+		}
+	}
 	lang := symbols.Language(r.stat.Path)
 	if r.binary {
 		lang = "binary"

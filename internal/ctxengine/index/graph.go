@@ -21,7 +21,8 @@ var graphSchema = []string{
 	`CREATE TABLE graph_pending(file_id INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE)`,
 	`CREATE TABLE definitions(
 		chunk_id INTEGER PRIMARY KEY REFERENCES chunks(id) ON DELETE CASCADE,
-		symbol_id TEXT NOT NULL, lookup_key TEXT NOT NULL)`,
+		symbol_id TEXT NOT NULL, lookup_key TEXT NOT NULL, export_key TEXT)`,
+	`CREATE INDEX definitions_export ON definitions(export_key)`,
 	`CREATE INDEX definitions_lookup ON definitions(lookup_key)`,
 	`CREATE INDEX definitions_symbol ON definitions(symbol_id)`,
 	`CREATE TABLE refs(
@@ -41,7 +42,7 @@ var graphSchema = []string{
 }
 
 func (w *writer) insertFacts(ctx context.Context, id int64, symbol string, f symbolFacts) error {
-	if _, err := w.tx.ExecContext(ctx, "INSERT INTO definitions(chunk_id,symbol_id,lookup_key) VALUES(?,?,?)", id, symbol, f.key); err != nil {
+	if _, err := w.tx.ExecContext(ctx, "INSERT INTO definitions(chunk_id,symbol_id,lookup_key,export_key) VALUES(?,?,?,NULLIF(?,''))", id, symbol, f.key, f.export); err != nil {
 		return err
 	}
 	for _, r := range f.refs {
@@ -59,7 +60,10 @@ func (w *writer) markKeys(ctx context.Context, fileID int64) error {
 	_, err := w.tx.ExecContext(ctx, `INSERT OR IGNORE INTO affected
 		SELECT d.lookup_key FROM chunks c JOIN definitions d ON d.chunk_id=c.id WHERE c.file_id=?
 		UNION ALL
-		SELECT r.lookup_key FROM chunks c JOIN refs r ON r.source=c.id WHERE c.file_id=?`, fileID, fileID)
+		SELECT r.lookup_key FROM chunks c JOIN refs r ON r.source=c.id WHERE c.file_id=? AND r.lookup_key<>'unresolved'
+		UNION ALL
+		SELECT m.value||d.export_key FROM chunks c JOIN definitions d ON d.chunk_id=c.id
+		JOIN meta m ON m.key='go_prefix' WHERE c.file_id=? AND d.export_key IS NOT NULL`, fileID, fileID, fileID)
 	return err
 }
 
@@ -71,6 +75,16 @@ func (w *writer) resolve(ctx context.Context) error {
 		`WITH targets AS (
 		SELECT a.key,min(d.chunk_id) AS target FROM affected a
 		CROSS JOIN definitions d ON d.lookup_key=a.key GROUP BY a.key HAVING count(*)=1)
+		INSERT INTO edges(ref_id,source,target)
+		SELECT r.id,r.source,t.target FROM targets t CROSS JOIN refs r ON r.lookup_key=t.key
+		WHERE r.source<>t.target`,
+		// Export keys are repository-relative. Require an exact module prefix
+		// before matching an import, even if an external package has the same basename.
+		`WITH targets AS (
+		SELECT a.key,min(d.chunk_id) AS target FROM meta m CROSS JOIN affected a
+		CROSS JOIN definitions d ON d.export_key=substr(a.key,length(m.value)+1)
+		WHERE m.key='go_prefix' AND substr(a.key,1,length(m.value))=m.value
+		GROUP BY a.key HAVING count(*)=1)
 		INSERT INTO edges(ref_id,source,target)
 		SELECT r.id,r.source,t.target FROM targets t CROSS JOIN refs r ON r.lookup_key=t.key
 		WHERE r.source<>t.target`,
@@ -168,4 +182,44 @@ func (w *writer) backfill(ctx context.Context, r parsed, epoch int64) error {
 		return err
 	}
 	return w.markKeys(ctx, id)
+}
+
+// Import references retain their full paths. A module rename only needs
+// to rematch those references, without reparsing unchanged callers.
+func (w *writer) setModule(ctx context.Context, module string) error {
+	if _, err := w.tx.ExecContext(ctx, "INSERT OR IGNORE INTO affected SELECT lookup_key FROM refs WHERE lookup_key GLOB 'import:*'"); err != nil {
+		return err
+	}
+	if module == "" {
+		_, err := w.tx.ExecContext(ctx, "DELETE FROM meta WHERE key='go_prefix'")
+		return err
+	}
+	_, err := w.tx.ExecContext(ctx, "INSERT OR REPLACE INTO meta VALUES('go_prefix',?)", "import:"+module)
+	return err
+}
+
+// Resolution counts reference sites, including unresolved and ambiguous sites.
+type Resolution struct {
+	Language        string
+	Kind            graph.Kind
+	Total, Resolved int
+}
+
+func (s *Store) ResolutionCoverage(ctx context.Context) ([]Resolution, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT f.lang,r.kind,count(*),count(e.ref_id)
+		FROM refs r JOIN chunks c ON c.id=r.source JOIN files f ON f.id=c.file_id
+		LEFT JOIN edges e ON e.ref_id=r.id GROUP BY f.lang,r.kind ORDER BY f.lang,r.kind`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Resolution
+	for rows.Next() {
+		var v Resolution
+		if err := rows.Scan(&v.Language, &v.Kind, &v.Total, &v.Resolved); err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
 }
