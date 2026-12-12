@@ -236,7 +236,8 @@ func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budg
 		if !selected[h.Path] {
 			continue
 		}
-		if seen[h.Path] && !(len(related) > 0 && h.ChunkID == related[0].ChunkID) {
+		reserved := len(related) > 0 && h.ChunkID == related[0].ChunkID
+		if seen[h.Path] && !reserved {
 			more = append(more, h)
 		} else {
 			first = append(first, h)
