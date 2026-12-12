@@ -61,6 +61,8 @@ All notable changes to Forge are documented here. The format follows
   cleared when the retry succeeds.
 
 ### Added
+- Context engine: added internal, bounded graph traversal with directed
+  relationship paths. Runtime retrieval continues to use M1.
 - Context engine, Milestone 1 (experimental, **off by default**): a local
   code index at `.forge/index/index.db` (SQLite through the pure-Go
   `modernc.org/sqlite` driver, so builds stay `CGO_ENABLED=0`) with
