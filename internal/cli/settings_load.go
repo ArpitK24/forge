@@ -243,6 +243,9 @@ func ApplySettings(cfg *core.Config, settings core.Settings) *core.Config {
 	}
 	// ContextEngine is off by default and --context-engine only
 	// turns it on, so settings may only turn it on too.
+	if cfg.ContextRetriever == "" {
+		cfg.ContextRetriever = settings.ContextRetriever
+	}
 	if settings.ContextEngine != nil && *settings.ContextEngine {
 		cfg.ContextEngine = true
 	}

@@ -220,6 +220,8 @@ All three carry the loop's real terminal `outcome` (`end_turn`, `max_tokens`, `c
 | `--cwd` | Working directory for tool execution | `$PWD` |
 | `--no-auto-compact` | Disable the auto-compaction trigger math | on |
 | `--context-engine` | Experimental: index the project into `.forge/index/` and add ranked repository context to every turn | off |
+| `--context-retriever m1\|m2` | Select retrieval when the engine is enabled | m1 |
+| `--context-diagnostics` | Emit one JSON metadata record per context assembly on stderr | off |
 | `--no-project-memory` | Skip `FORGE.md` discovery | off |
 | `--mcp-config` | JSON file of MCP servers to connect at startup | — |
 | `--plugin-dir` | Directory to scan for plugins, instead of the default (repeatable) | `~/.forge/plugins` |
@@ -229,6 +231,14 @@ All three carry the loop's real terminal `outcome` (`end_turn`, `max_tokens`, `c
 Flags can go before or after the prompt, so `forge -p "fix the tests" --model <id>` and `forge --model <id> -p "fix the tests"` are the same. Unquoted words are joined into one prompt (`forge -p fix the tests`). Everything after `--` is prompt text, even if it starts with `-`.
 
 `forge --help` (or `forge.exe --help` on Windows) is the canonical, always-up-to-date reference.
+
+### Graph-aware context (experimental)
+
+Run `forge --context-engine --context-retriever m2` in the TUI or add `-p "explain CheckoutHandler"` for headless mode. Both accept `{"context_engine":true,"context_retriever":"m2"}` in settings. Pass `--context-retriever m1` to roll back for one session or set `context_retriever` to `m1` permanently. Selecting a retriever alone leaves the engine off.
+
+Forge refreshes successful edits and writes before the next request. If graph lookup fails, Forge uses lexical retrieval when available. If refresh fails, the request proceeds without extra context and Forge retries the edit next turn.
+
+Add `--context-diagnostics 2>context.log` to inspect epoch, refresh and retrieval times, candidate counts, edge kinds used by packed bodies, fallback reason and estimated tokens. These records omit paths, prompts, code and raw errors. Other stderr output may contain sensitive information.
 
 ### Settings files
 

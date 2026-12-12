@@ -238,7 +238,9 @@ type Config struct {
 	// (internal/ctxengine): a local index at .forge/index/ and a
 	// ranked <forge-context> block added to every turn. Default
 	// off. CLI: --context-engine; settings: "context_engine".
-	ContextEngine bool `json:"context_engine,omitempty"`
+	ContextEngine      bool   `json:"context_engine,omitempty"`
+	ContextRetriever   string `json:"context_retriever,omitempty"`
+	ContextDiagnostics bool   `json:"-"`
 
 	// ThinkingBudget is the extended-thinking token budget, 0 = off.
 	// Not directly a CLI flag in §7.1 — driven by /effort and /thinking.
@@ -329,7 +331,8 @@ type Settings struct {
 	AutoCompact *bool `json:"auto_compact,omitempty"`
 	// ContextEngine turns the experimental context engine on
 	// ("context_engine": true). Default off.
-	ContextEngine *bool `json:"context_engine,omitempty"`
+	ContextEngine    *bool  `json:"context_engine,omitempty"`
+	ContextRetriever string `json:"context_retriever,omitempty"`
 	// Theme name (referenced by tui, not used in Phase 1).
 	Theme string `json:"theme,omitempty"`
 	// McpServers is the list of MCP servers the user wants connected

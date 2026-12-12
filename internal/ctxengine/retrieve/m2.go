@@ -36,40 +36,59 @@ func (m M2) Retrieve(ctx context.Context, c *Corpus, q Query, budget int) (Resul
 }
 
 func (m M2) RetrieveIndex(ctx context.Context, s *index.Store, q Query, budget int, read func(string) (string, bool)) (Result, error) {
+	return m.RetrieveIndexWithStats(ctx, s, q, budget, read, nil)
+}
+
+// RetrieveIndexWithStats optionally records metadata for one request.
+func (m M2) RetrieveIndexWithStats(ctx context.Context, s *index.Store, q Query, budget int, read func(string) (string, bool), stats *Stats) (Result, error) {
 	base := NewM1()
 	available := contentBudget(budget)
-	fallback := func(cause error) (Result, error) {
+	fallback := func(reason string, cause error) (Result, error) {
 		if ctx.Err() != nil {
 			return Result{}, ctx.Err()
 		}
 		if errors.Is(cause, context.Canceled) || errors.Is(cause, context.DeadlineExceeded) {
 			return Result{}, cause
 		}
+		if stats != nil {
+			stats.Fallback = reason
+		}
 		// Keep M1 byte-for-byte when it fits. Only rerun at the smaller
 		// content budget if the wrapper would exceed the caller's cap.
-		r, err := base.RetrieveIndex(ctx, s, q, budget, read)
+		r, err := base.RetrieveIndexWithStats(ctx, s, q, budget, read, stats)
 		if err != nil {
 			return Result{}, err
 		}
 		if tokens.Estimate(RenderPack(math.MaxInt, budget, r.Pack)) > budget {
-			return base.RetrieveIndex(ctx, s, q, available, read)
+			return base.RetrieveIndexWithStats(ctx, s, q, available, read, stats)
 		}
 		return r, nil
 	}
 	if m.DisableGraph {
-		return fallback(nil)
+		return fallback("graph_disabled", nil)
 	}
 	act := ParseActivity(q.Trajectory, func(p string) bool { _, ok := read(p); return ok }, base.Opts.ActivityDecay)
 	terms := append(symbols.Terms(q.ProblemStatement), act.Terms...)
 	tr, err := s.SearchGraph(ctx, terms, base.Opts.Search)
-	if err != nil || len(tr.Related) == 0 {
-		return fallback(err)
+	if err != nil {
+		return fallback("graph_unavailable", err)
+	}
+	if stats != nil {
+		stats.Epoch = tr.Epoch
+		stats.LexicalCandidates = len(tr.Hits)
+		stats.GraphCandidates = len(tr.Related)
+	}
+	if len(tr.Related) == 0 {
+		return fallback("no_relationships", nil)
 	}
 	extra, err := s.DiscoveryHits(ctx, tr)
-	if err != nil || len(extra) == 0 {
-		return fallback(err)
+	if err != nil {
+		return fallback("discovery_unavailable", err)
 	}
-	r := hybrid(tr, extra, act.Files, available, read)
+	if len(extra) == 0 {
+		return fallback("no_graph_hits", nil)
+	}
+	r := hybrid(tr, extra, act.Files, available, read, stats)
 	if err := ctx.Err(); err != nil {
 		return Result{}, err
 	}
@@ -127,7 +146,7 @@ func lexicalFiles(hits []index.Hit) (map[string]signals, float64) {
 	return perFile, filePeak
 }
 
-func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, budget int, read func(string) (string, bool)) Result {
+func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, budget int, read func(string) (string, bool), stats *Stats) Result {
 	var peak, active float64
 	for _, h := range tr.Hits {
 		peak = max(peak, h.Score)
@@ -171,13 +190,29 @@ func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, 
 	slices.SortFunc(hits, func(a, b index.Hit) int {
 		return cmp.Or(cmp.Compare(b.Score, a.Score), cmp.Compare(a.Path, b.Path), cmp.Compare(a.Start, b.Start), cmp.Compare(a.End, b.End), cmp.Compare(a.Name, b.Name))
 	})
-	result.Pack = packHybrid(hits, perChunk, result.Files, budget, read)
+	var bodies map[string]bool
+	if stats != nil {
+		bodies = make(map[string]bool)
+	}
+	result.Pack = packHybrid(hits, perChunk, result.Files, budget, read, bodies)
+	if stats != nil {
+		for _, d := range tr.Related {
+			if !bodies[d.ID] {
+				continue
+			}
+			for _, step := range d.Path {
+				stats.EdgeKinds = append(stats.EdgeKinds, string(step.Kind))
+			}
+		}
+		slices.Sort(stats.EdgeKinds)
+		stats.EdgeKinds = slices.Compact(stats.EdgeKinds)
+	}
 	return result
 }
 
 // Reserve the first two body opportunities for a strong lexical hit and
 // a graph-only discovery. Ranking remains independent of packing order.
-func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budget int, read func(string) (string, bool)) Pack {
+func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budget int, read func(string) (string, bool), bodies map[string]bool) Pack {
 	if len(hits) == 0 || budget <= 0 {
 		return Pack{}
 	}
@@ -247,7 +282,7 @@ func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budg
 	ordered = append(first, more...)
 	m.Opts.PackMinScore = 0
 
-	return m.pack(ordered, nil, chosen, budget, read)
+	return m.pack(ordered, nil, chosen, budget, read, bodies)
 }
 
 // Headers and classes already elide child spans in index.Chunks.

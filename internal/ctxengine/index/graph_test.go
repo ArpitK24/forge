@@ -140,7 +140,7 @@ func TestStaleBatchCannotOverwriteNewerGeneration(t *testing.T) {
 	if _, err := s.Sync(ctx, src); err != nil {
 		t.Fatal(err)
 	}
-	_, err := s.apply(ctx, src, []FileStat{{Path: "a.go"}}, nil, nil, 0)
+	_, err := s.apply(ctx, src, []FileStat{{Path: "a.go"}}, nil, nil, 0, false)
 	if !errors.Is(err, ErrStaleGeneration) {
 		t.Fatalf("expected stale generation, got %v", err)
 	}
