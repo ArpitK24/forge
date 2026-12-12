@@ -61,6 +61,9 @@ All notable changes to Forge are documented here. The format follows
   cleared when the retry succeeds.
 
 ### Added
+- Experimental `m2` retrieval evaluation combines BM25, indexed code
+  relationships and session activity. Compare with `--baseline m1,m2`.
+  The runtime continues to use M1.
 - Context index: graph searches follow indexed callers and callees from
   BM25 symbol matches, preserving source locations and per-hop evidence.
   Runtime retrieval continues to use M1.

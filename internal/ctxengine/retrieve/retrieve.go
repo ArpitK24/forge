@@ -64,7 +64,7 @@ type Retriever interface {
 }
 
 // Names lists the baselines New accepts, in canonical order.
-var Names = []string{"b0", "b1-1k", "b1-4k", "b2", "m1"}
+var Names = []string{"b0", "b1-1k", "b1-4k", "b2", "m1", "m2"}
 
 // New returns the named baseline. "b1" is not a retriever by itself; use
 // ExpandNames to turn it into b1-1k and b1-4k.
@@ -80,6 +80,8 @@ func New(name string) (Retriever, error) {
 		return B2{}, nil
 	case "m1":
 		return NewM1(), nil
+	case "m2":
+		return NewM2(), nil
 	}
 	return nil, fmt.Errorf("unknown baseline %q (want one of %s, or b1)", name, strings.Join(Names, ", "))
 }
