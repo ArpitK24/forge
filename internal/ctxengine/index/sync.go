@@ -79,7 +79,7 @@ func (s *Store) Sync(ctx context.Context, src Source) (SyncStats, error) {
 		}
 	}
 	sort.Strings(gone)
-	return s.apply(ctx, src, list, rows, gone, epoch)
+	return s.apply(ctx, src, list, rows, gone, epoch, false)
 }
 
 // Refresh re-checks only the given paths (slash-separated, relative to
@@ -111,7 +111,7 @@ func (s *Store) Refresh(ctx context.Context, src Source, paths []string) (SyncSt
 			gone = append(gone, p)
 		}
 	}
-	return s.apply(ctx, src, list, rows, gone, epoch)
+	return s.apply(ctx, src, list, rows, gone, epoch, true)
 }
 
 func uniq(ps []string) []string {
@@ -164,13 +164,14 @@ func (s *Store) fileRows(ctx context.Context, only []string) (map[string]*fileRo
 	return out, nil
 }
 
-func (s *Store) apply(ctx context.Context, src Source, list []FileStat, rows map[string]*fileRow, gone []string, expected int64) (SyncStats, error) {
+func (s *Store) apply(ctx context.Context, src Source, list []FileStat, rows map[string]*fileRow, gone []string, expected int64, explicit bool) (SyncStats, error) {
 	st := SyncStats{Listed: len(list)}
 	var todo []FileStat
 	for _, f := range list {
 		r := rows[f.Path]
 		// mtime 0 means "unknown" (in-memory sources): always hash.
-		if r != nil && !r.pending && f.MtimeNS != 0 && r.mtimeNS == f.MtimeNS && r.size == f.Size {
+		// Explicit edits can preserve both size and modification time.
+		if !explicit && r != nil && !r.pending && f.MtimeNS != 0 && r.mtimeNS == f.MtimeNS && r.size == f.Size {
 			st.Unchanged++
 			continue
 		}

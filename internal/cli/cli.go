@@ -110,7 +110,9 @@ type Args struct {
 
 	// ContextEngine turns on the experimental context engine
 	// (ranked repository context each turn). Off by default.
-	ContextEngine bool
+	ContextEngine      bool
+	ContextRetriever   string
+	ContextDiagnostics bool
 
 	// ShowVersion prints the version and exits.
 	ShowVersion bool
@@ -154,6 +156,8 @@ func (p *Parser) Parse() (*Args, error) {
 		"shortcut for --permission-mode=bypass-permissions")
 	p.fs.BoolVar(&a.DumpSystemPrompt, "dump-system-prompt", false,
 		"print the assembled system prompt and exit, no API call")
+	p.fs.StringVar(&a.ContextRetriever, "context-retriever", "", "choose m1 or m2")
+	p.fs.BoolVar(&a.ContextDiagnostics, "context-diagnostics", false, "emit context metadata to stderr")
 	p.fs.BoolVar(&a.ContextEngine, "context-engine", false,
 		"experimental: add ranked repository context to every turn")
 	p.fs.BoolVar(&a.NoAutoCompact, "no-auto-compact", false,
@@ -199,6 +203,9 @@ func (p *Parser) Parse() (*Args, error) {
 	flags, positionals := splitArgs(p.fs, p.args)
 	if err := p.fs.Parse(flags); err != nil {
 		return nil, err
+	}
+	if a.ContextRetriever != "" && a.ContextRetriever != "m1" && a.ContextRetriever != "m2" {
+		return nil, fmt.Errorf("invalid --context-retriever: expected m1 or m2")
 	}
 	// splitArgs only routes recognised flag shapes to flags, so
 	// anything Parse leaves behind is a positional too.
@@ -372,6 +379,8 @@ func (a *Args) ToConfig() (*core.Config, error) {
 		WorkingDir:            a.Cwd,
 		AutoCompact:           !a.NoAutoCompact,
 		ContextEngine:         a.ContextEngine,
+		ContextRetriever:      a.ContextRetriever,
+		ContextDiagnostics:    a.ContextDiagnostics,
 		McpServers:            mcpServers,
 		ResumeID:              a.Resume,
 		PluginDirs:            a.PluginDirs,
@@ -423,6 +432,8 @@ func Usage(program string) string {
 	b.WriteString("      --plugin-dir <path>          directory to scan for plugins (repeatable)\n")
 	b.WriteString("      --no-auto-compact            disable automatic context compaction\n")
 	b.WriteString("      --context-engine             experimental: ranked repository context every turn\n")
+	b.WriteString("      --context-retriever m1|m2    select ranker with --context-engine (default m1)\n")
+	b.WriteString("      --context-diagnostics        write per-turn context metadata to stderr\n")
 	b.WriteString("  -h, --help                       print this help and exit\n")
 	b.WriteString("      --version                    print version and exit\n")
 	b.WriteString("  --                               end of flags; everything after is the prompt\n")

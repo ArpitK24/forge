@@ -1,6 +1,6 @@
-// Package engine is the Milestone 1 context engine that plugs into the
+// Package engine is the repository context engine that plugs into the
 // query loop (query.ContextProvider): it keeps the project's index at
-// .forge/index/index.db current, ranks it with the "m1" retriever
+// .forge/index/index.db current, ranks it with the selected retriever
 // against the conversation so far, and renders the packed result as a
 // <forge-context> block.
 //
@@ -13,14 +13,17 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/ArpitK24/forge/internal/core"
 	"github.com/ArpitK24/forge/internal/ctxengine/index"
 	"github.com/ArpitK24/forge/internal/ctxengine/retrieve"
+	"github.com/ArpitK24/forge/internal/ctxengine/tokens"
 )
 
 // DefaultBudget is the pack budget in estimated tokens. The design's
@@ -36,16 +39,20 @@ type Options struct {
 	// Budget is the pack budget; 0 means DefaultBudget.
 	Budget int
 	// Retriever overrides the default m1 options.
-	Retriever *retrieve.M1
+	Retriever   *retrieve.M1
+	UseM2       bool
+	Diagnostics io.Writer
 }
 
 // Engine is a per-session context engine. It is safe for concurrent
 // use, though the loop calls it from one goroutine.
 type Engine struct {
-	root   string
-	budget int
-	ret    retrieve.M1
-	src    *index.DirSource
+	root        string
+	budget      int
+	ret         retrieve.M1
+	useM2       bool
+	diagnostics io.Writer
+	src         *index.DirSource
 
 	mu      sync.Mutex
 	store   *index.Store
@@ -73,12 +80,14 @@ func New(opts Options) (*Engine, error) {
 		return nil, err
 	}
 	e := &Engine{
-		root:    root,
-		budget:  opts.Budget,
-		ret:     retrieve.NewM1(),
-		src:     index.NewDirSource(root, retrieve.Indexable),
-		store:   store,
-		pending: map[string]bool{},
+		root:        root,
+		useM2:       opts.UseM2,
+		diagnostics: opts.Diagnostics,
+		budget:      opts.Budget,
+		ret:         retrieve.NewM1(),
+		src:         index.NewDirSource(root, retrieve.Indexable),
+		store:       store,
+		pending:     map[string]bool{},
 	}
 	if e.budget <= 0 {
 		e.budget = DefaultBudget
@@ -160,9 +169,47 @@ func (e *Engine) rel(p string) (string, bool) {
 // Assemble implements query.ContextProvider. It runs the initial sync
 // on first use, reindexes files edited since the last turn, then ranks
 // and packs against the conversation so far.
-func (e *Engine) Assemble(ctx context.Context, messages []core.Message) (string, error) {
+func (e *Engine) Assemble(ctx context.Context, messages []core.Message) (block string, err error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
+
+	if e.diagnostics != nil {
+		start := time.Now()
+		d := diagnostic{Retriever: "m1"}
+		if e.useM2 {
+			d.Retriever = "m2"
+		}
+
+		defer func() {
+			if !d.ranking.IsZero() {
+				d.RetrieveUS = time.Since(d.ranking).Microseconds()
+			} else {
+				d.RefreshUS = time.Since(start).Microseconds()
+			}
+			if err != nil {
+				d.Fallback = "provider_error"
+				if d.ranking.IsZero() {
+					d.Fallback = "refresh_failed"
+				}
+			}
+			d.PackTokens = tokens.Estimate(block)
+			_ = json.NewEncoder(e.diagnostics).Encode(d)
+		}()
+		return e.assemble(ctx, messages, &d, start)
+	}
+	return e.assemble(ctx, messages, nil, time.Time{})
+}
+
+type diagnostic struct {
+	retrieve.Stats
+	Retriever  string `json:"retriever"`
+	RefreshUS  int64  `json:"refresh_us"`
+	RetrieveUS int64  `json:"retrieve_us"`
+	PackTokens int    `json:"pack_tokens"`
+	ranking    time.Time
+}
+
+func (e *Engine) assemble(ctx context.Context, messages []core.Message, d *diagnostic, start time.Time) (string, error) {
 	if !e.synced {
 		if _, err := e.store.Sync(ctx, e.src); err != nil {
 			return "", err
@@ -174,17 +221,31 @@ func (e *Engine) Assemble(ctx context.Context, messages []core.Message) (string,
 		for p := range e.pending {
 			paths = append(paths, p)
 		}
-		if _, err := e.store.Refresh(ctx, e.src, paths); err != nil {
+		refresh, cancel := context.WithTimeout(ctx, 5*time.Second)
+		_, err := e.store.Refresh(refresh, e.src, paths)
+		cancel()
+		if err != nil {
 			return "", err
 		}
 		e.pending = map[string]bool{}
+	}
+	var stats *retrieve.Stats
+	if d != nil {
+		stats = &d.Stats
+		stats.Epoch, _ = e.store.Epoch(ctx)
+		d.ranking = time.Now()
+		d.RefreshUS = d.ranking.Sub(start).Microseconds()
 	}
 	e.turn++
 	q := QueryFromMessages(messages)
 	if strings.TrimSpace(q.ProblemStatement) == "" && len(q.Trajectory) == 0 {
 		return "", nil
 	}
-	res, err := e.ret.RetrieveIndex(ctx, e.store, q, e.budget, e.read)
+	rank := e.ret.RetrieveIndexWithStats
+	if e.useM2 {
+		rank = retrieve.NewM2().RetrieveIndexWithStats
+	}
+	res, err := rank(ctx, e.store, q, e.budget, e.read, stats)
 	if err != nil {
 		return "", err
 	}
@@ -275,5 +336,16 @@ func ForConfig(cfg *core.Config, root string) (*Engine, error) {
 	if cfg == nil || !cfg.ContextEngine {
 		return nil, nil
 	}
-	return New(Options{Root: root})
+	opts := Options{Root: root}
+	switch cfg.ContextRetriever {
+	case "", "m1":
+	case "m2":
+		opts.UseM2 = true
+	default:
+		return nil, fmt.Errorf("context_retriever must be m1 or m2")
+	}
+	if cfg.ContextDiagnostics {
+		opts.Diagnostics = os.Stderr
+	}
+	return New(opts)
 }

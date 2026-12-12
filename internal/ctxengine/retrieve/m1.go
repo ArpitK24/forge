@@ -117,6 +117,11 @@ func (s corpusSource) Read(p string) ([]byte, error) {
 // RetrieveIndex ranks and packs against an existing index. read returns
 // a file's current content for packing.
 func (m M1) RetrieveIndex(ctx context.Context, s *index.Store, q Query, budget int, read func(string) (string, bool)) (Result, error) {
+	return m.RetrieveIndexWithStats(ctx, s, q, budget, read, nil)
+}
+
+// RetrieveIndexWithStats optionally records metadata for one request.
+func (m M1) RetrieveIndexWithStats(ctx context.Context, s *index.Store, q Query, budget int, read func(string) (string, bool), stats *Stats) (Result, error) {
 	o := m.Opts
 	known := func(p string) bool { _, ok := read(p); return ok }
 	act := ParseActivity(q.Trajectory, known, o.ActivityDecay)
@@ -124,6 +129,9 @@ func (m M1) RetrieveIndex(ctx context.Context, s *index.Store, q Query, budget i
 	hits, err := s.Search(ctx, terms, o.Search)
 	if err != nil {
 		return Result{}, err
+	}
+	if stats != nil {
+		stats.LexicalCandidates = len(hits)
 	}
 	for i := range hits {
 		hits[i].Score = quantize(hits[i].Score)
@@ -168,7 +176,7 @@ func (m M1) RetrieveIndex(ctx context.Context, s *index.Store, q Query, budget i
 		syms = append(syms, scored{key: h.SymbolID(), score: h.Score + o.SymbolFileWeight*fileScore[h.Path]/best*hits[0].Score})
 	}
 	res := Result{Files: files, Symbols: rank(syms)}
-	res.Pack = m.pack(hits, act.Files, files, budget, read)
+	res.Pack = m.pack(hits, act.Files, files, budget, read, nil)
 	return res, nil
 }
 
@@ -177,7 +185,7 @@ func (m M1) RetrieveIndex(ctx context.Context, s *index.Store, q Query, budget i
 // while they fit and score at least PackMinScore of the best; then
 // signature lines (L2) for further matches in those files. Output is
 // grouped by file in rank order, chunks in line order.
-func (m M1) pack(hits []index.Hit, activity map[string]float64, files []string, budget int, read func(string) (string, bool)) Pack {
+func (m M1) pack(hits []index.Hit, activity map[string]float64, files []string, budget int, read func(string) (string, bool), bodies map[string]bool) Pack {
 	o := m.Opts
 	// Chunks in files the session touched get the same activity
 	// boost their file got, so an edited file's matches are packed
@@ -262,6 +270,9 @@ func (m M1) pack(hits []index.Hit, activity map[string]float64, files []string, 
 		}
 		bytesUsed += n
 		used[h.ChunkID] = true
+		if bodies != nil {
+			bodies[h.SymbolID()] = true
+		}
 		sel[h.Path] = append(sel[h.Path], item{h: h, text: text})
 	}
 	// L2: signatures of further matches in the top files.
