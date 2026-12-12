@@ -12,7 +12,7 @@
 // is what the engine calls after the agent edits a file, so the next
 // turn always sees the agent's own edits.
 //
-// Schema v2 keeps lexical and relationship data in one generation.
+// Schema v3 keeps lexical and relationship data in one generation.
 package index
 
 import (
@@ -30,8 +30,8 @@ import (
 )
 
 // SchemaVersion is bumped whenever the schema or the chunking changes.
-// Version 1 keeps its lexical data during the upgrade.
-const SchemaVersion = 2
+// Versions 1 and 2 keep its lexical data during the upgrade.
+const SchemaVersion = 3
 
 // DefaultPath is where the engine keeps a project's index, relative to
 // the project root.
@@ -123,7 +123,14 @@ func (s *Store) migrate(ctx context.Context) error {
 	if v == strconv.Itoa(SchemaVersion) {
 		return nil
 	}
-	if v != "1" {
+	if v == "2" {
+		// Discard only derived facts. Unchanged lexical rows retain their IDs.
+		for _, name := range []string{"edges", "refs", "definitions", "graph_pending"} {
+			if _, err := tx.ExecContext(ctx, "DROP TABLE "+name); err != nil {
+				return err
+			}
+		}
+	} else if v != "1" {
 		if v != "" && v != "0" {
 			return fmt.Errorf("index: unsupported schema version %q", v)
 		}
@@ -148,7 +155,7 @@ func (s *Store) migrate(ctx context.Context) error {
 	}
 	// Only Sync has source bytes. Keep lexical reads available, but never
 	// serve a partial graph while old files are waiting for a backfill.
-	if v == "1" {
+	if v == "1" || v == "2" {
 		if _, err := tx.ExecContext(ctx, "INSERT INTO graph_pending SELECT id FROM files WHERE skipped=0"); err != nil {
 			return err
 		}

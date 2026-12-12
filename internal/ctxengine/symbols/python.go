@@ -132,7 +132,40 @@ type pyLexer struct {
 
 func (l *pyLexer) atLogicalStart() bool { return l.triple == 0 && l.depth == 0 && !l.cont }
 
-func (l *pyLexer) scan(line []byte) {
+func (l *pyLexer) scan(line []byte) { l.scanCode(line, nil) }
+
+// PythonCode masks comments and strings while retaining byte columns.
+// Broken delimiters suppress graph extraction without changing lexical spans.
+func PythonCode(src []byte) ([]string, bool) {
+	var lx pyLexer
+	var stack []byte
+	var lines []string
+	for _, raw := range bytes.Split(src, []byte("\n")) {
+		masked := bytes.Repeat([]byte{' '}, len(raw))
+		if !lx.scanCode(raw, masked) {
+			return nil, false
+		}
+		for _, b := range masked {
+			switch b {
+			case '(':
+				stack = append(stack, ')')
+			case '[':
+				stack = append(stack, ']')
+			case '{':
+				stack = append(stack, '}')
+			case ')', ']', '}':
+				if len(stack) == 0 || stack[len(stack)-1] != b {
+					return nil, false
+				}
+				stack = stack[:len(stack)-1]
+			}
+		}
+		lines = append(lines, string(masked))
+	}
+	return lines, lx.atLogicalStart() && len(stack) == 0
+}
+
+func (l *pyLexer) scanCode(line, masked []byte) bool {
 	l.cont = false
 	i := 0
 	for i < len(line) {
@@ -150,9 +183,12 @@ func (l *pyLexer) scan(line []byte) {
 			i++
 			continue
 		}
+		if masked != nil && c != '#' && c != '\'' && c != '"' {
+			masked[i] = c
+		}
 		switch c {
 		case '#':
-			return
+			return true
 		case '\'', '"':
 			if i+2 < len(line) && line[i+1] == c && line[i+2] == c {
 				l.triple = c
@@ -171,6 +207,9 @@ func (l *pyLexer) scan(line []byte) {
 				}
 				j++
 			}
+			if j >= len(line) && masked != nil {
+				return false
+			}
 			i = j + 1
 			continue
 		case '(', '[', '{':
@@ -188,4 +227,5 @@ func (l *pyLexer) scan(line []byte) {
 		}
 		i++
 	}
+	return true
 }

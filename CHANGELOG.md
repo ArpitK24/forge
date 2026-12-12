@@ -61,6 +61,9 @@ All notable changes to Forge are documented here. The format follows
   cleared when the retry succeeds.
 
 ### Added
+- Context index schema v3 links Go selectors and typed receivers, plus
+  Python imports, aliases and direct calls. It backfills earlier caches
+  and records resolution counts per language and relationship kind.
 - Context index schema v2 persists definitions, references and resolved
   relationships. The first sync backfills v1 caches while retaining M1
   search results. Initial linking covers direct same-package Go function
