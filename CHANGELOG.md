@@ -61,6 +61,10 @@ All notable changes to Forge are documented here. The format follows
   cleared when the retry succeeds.
 
 ### Added
+- Context index schema v2 persists definitions, references and resolved
+  relationships. The first sync backfills v1 caches while retaining M1
+  search results. Initial linking covers direct same-package Go function
+  calls. Runtime retrieval still uses M1.
 - Context engine: added internal, bounded graph traversal with directed
   relationship paths. Runtime retrieval continues to use M1.
 - Context engine, Milestone 1 (experimental, **off by default**): a local

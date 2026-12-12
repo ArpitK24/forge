@@ -34,6 +34,7 @@ type fileRow struct {
 	size    int64
 	mtimeNS int64
 	hash    string
+	pending bool
 }
 
 // parsed is one file read, hashed and (when new) chunked.
@@ -42,6 +43,7 @@ type parsed struct {
 	hash    string
 	binary  bool
 	chunks  []Chunk
+	facts   []symbolFacts
 	prev    *fileRow
 	touched bool // only mtime/size changed
 	err     error
@@ -49,8 +51,14 @@ type parsed struct {
 
 // Sync mirrors the whole source into the index: new and changed files
 // are (re)parsed, vanished files are removed. Files whose mtime and
-// size match the stored row are not read at all.
+// size match the stored row are not read except during graph backfill.
 func (s *Store) Sync(ctx context.Context, src Source) (SyncStats, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	epoch, err := s.Epoch(ctx)
+	if err != nil {
+		return SyncStats{}, err
+	}
 	list, err := src.List(ctx)
 	if err != nil {
 		return SyncStats{}, fmt.Errorf("index: list: %w", err)
@@ -70,7 +78,7 @@ func (s *Store) Sync(ctx context.Context, src Source) (SyncStats, error) {
 		}
 	}
 	sort.Strings(gone)
-	return s.apply(ctx, src, list, rows, gone)
+	return s.apply(ctx, src, list, rows, gone, epoch)
 }
 
 // Refresh re-checks only the given paths (slash-separated, relative to
@@ -78,6 +86,12 @@ func (s *Store) Sync(ctx context.Context, src Source) (SyncStats, error) {
 // removed. The engine calls it synchronously after Edit and Write so
 // the next turn sees the agent's own edits.
 func (s *Store) Refresh(ctx context.Context, src Source, paths []string) (SyncStats, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	epoch, err := s.Epoch(ctx)
+	if err != nil {
+		return SyncStats{}, err
+	}
 	want := uniq(paths)
 	rows, err := s.fileRows(ctx, want)
 	if err != nil {
@@ -96,7 +110,7 @@ func (s *Store) Refresh(ctx context.Context, src Source, paths []string) (SyncSt
 			gone = append(gone, p)
 		}
 	}
-	return s.apply(ctx, src, list, rows, gone)
+	return s.apply(ctx, src, list, rows, gone, epoch)
 }
 
 func uniq(ps []string) []string {
@@ -119,14 +133,14 @@ func (s *Store) fileRows(ctx context.Context, only []string) (map[string]*fileRo
 		for rows.Next() {
 			var p string
 			r := &fileRow{}
-			if err := rows.Scan(&p, &r.id, &r.size, &r.mtimeNS, &r.hash); err != nil {
+			if err := rows.Scan(&p, &r.id, &r.size, &r.mtimeNS, &r.hash, &r.pending); err != nil {
 				return err
 			}
 			out[p] = r
 		}
 		return rows.Err()
 	}
-	const q = `SELECT path, id, size, mtime_ns, hash FROM files`
+	const q = `SELECT path, id, size, mtime_ns, hash, EXISTS(SELECT 1 FROM graph_pending WHERE file_id=files.id) FROM files`
 	if only == nil {
 		rows, err := s.db.QueryContext(ctx, q)
 		if err != nil {
@@ -149,13 +163,13 @@ func (s *Store) fileRows(ctx context.Context, only []string) (map[string]*fileRo
 	return out, nil
 }
 
-func (s *Store) apply(ctx context.Context, src Source, list []FileStat, rows map[string]*fileRow, gone []string) (SyncStats, error) {
+func (s *Store) apply(ctx context.Context, src Source, list []FileStat, rows map[string]*fileRow, gone []string, expected int64) (SyncStats, error) {
 	st := SyncStats{Listed: len(list)}
 	var todo []FileStat
 	for _, f := range list {
 		r := rows[f.Path]
 		// mtime 0 means "unknown" (in-memory sources): always hash.
-		if r != nil && f.MtimeNS != 0 && r.mtimeNS == f.MtimeNS && r.size == f.Size {
+		if r != nil && !r.pending && f.MtimeNS != 0 && r.mtimeNS == f.MtimeNS && r.size == f.Size {
 			st.Unchanged++
 			continue
 		}
@@ -174,13 +188,19 @@ func (s *Store) apply(ctx context.Context, src Source, list []FileStat, rows map
 		return st, nil
 	}
 
-	s.mu.Lock()
-	defer s.mu.Unlock()
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return st, fmt.Errorf("index: begin: %w", err)
 	}
 	defer tx.Rollback() //nolint:errcheck // no-op after Commit
+	// Another Store may have committed while files were being parsed.
+	var current int64
+	if err := tx.QueryRowContext(ctx, "SELECT value FROM meta WHERE key='epoch'").Scan(&current); err != nil {
+		return st, err
+	}
+	if current != expected {
+		return st, ErrStaleGeneration
+	}
 	w, err := newWriter(ctx, tx)
 	if err != nil {
 		return st, err
@@ -232,6 +252,11 @@ func (s *Store) apply(ctx context.Context, src Source, list []FileStat, rows map
 			return st, err
 		}
 	}
+	if epoch >= 0 {
+		if err := w.resolve(ctx); err != nil {
+			return st, fmt.Errorf("index: resolve: %w", err)
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return st, fmt.Errorf("index: commit: %w", err)
 	}
@@ -275,7 +300,7 @@ func parseOne(src Source, st FileStat, prev *fileRow) parsed {
 	p.stat.Size = int64(len(b))
 	sum := sha256.Sum256(b)
 	p.hash = hex.EncodeToString(sum[:16])
-	if prev != nil && prev.hash == p.hash {
+	if prev != nil && !prev.pending && prev.hash == p.hash {
 		p.touched = true
 		return p
 	}
@@ -284,6 +309,7 @@ func parseOne(src Source, st FileStat, prev *fileRow) parsed {
 		return p
 	}
 	p.chunks = Chunks(st.Path, b)
+	p.facts = extractFacts(st.Path, b, p.chunks)
 	return p
 }
 
@@ -296,6 +322,9 @@ type writer struct {
 
 func newWriter(ctx context.Context, tx *sql.Tx) (*writer, error) {
 	w := &writer{tx: tx}
+	if _, err := tx.ExecContext(ctx, "CREATE TEMP TABLE IF NOT EXISTS affected(key TEXT PRIMARY KEY) WITHOUT ROWID"); err != nil {
+		return nil, err
+	}
 	prep := []struct {
 		dst **sql.Stmt
 		q   string
@@ -339,6 +368,9 @@ func (w *writer) bumpEpoch(ctx context.Context) (int64, error) {
 }
 
 func (w *writer) clearChunks(ctx context.Context, fileID int64) error {
+	if err := w.markKeys(ctx, fileID); err != nil {
+		return err
+	}
 	if _, err := w.delFT.ExecContext(ctx, fileID); err != nil {
 		return fmt.Errorf("index: delete fts rows: %w", err)
 	}
@@ -368,6 +400,10 @@ func (w *writer) putFile(ctx context.Context, r parsed, epoch int64) error {
 		skipped = 1
 	}
 	var id int64
+	if r.prev != nil && r.prev.pending && r.hash == r.prev.hash {
+		// Keep the v1 row IDs: they break BM25 ties, including after prior edits.
+		return w.backfill(ctx, r, epoch)
+	}
 	if r.prev != nil {
 		id = r.prev.id
 		if err := w.clearChunks(ctx, id); err != nil {
@@ -386,7 +422,7 @@ func (w *writer) putFile(ctx context.Context, r parsed, epoch int64) error {
 		}
 	}
 	pathTerms := strings.Join(symbols.Terms(r.stat.Path), " ")
-	for _, c := range r.chunks {
+	for i, c := range r.chunks {
 		res, err := w.insChunk.ExecContext(ctx, id, c.Kind, c.Name, c.Start, c.End, c.Signature, c.Tokens)
 		if err != nil {
 			return fmt.Errorf("index: insert chunk %s: %w", r.stat.Path, err)
@@ -400,6 +436,16 @@ func (w *writer) putFile(ctx context.Context, r parsed, epoch int64) error {
 		if _, err := w.insFT.ExecContext(ctx, cid, pathTerms, name, body); err != nil {
 			return fmt.Errorf("index: insert fts %s: %w", r.stat.Path, err)
 		}
+		if c.IsSymbol() {
+			if err := w.insertFacts(ctx, cid, c.SymbolID(r.stat.Path), r.facts[i]); err != nil {
+				return fmt.Errorf("index: facts %s: %w", r.stat.Path, err)
+			}
+		}
 	}
-	return nil
+	if r.prev != nil && r.prev.pending {
+		if _, err := w.tx.ExecContext(ctx, "DELETE FROM graph_pending WHERE file_id=?", id); err != nil {
+			return err
+		}
+	}
+	return w.markKeys(ctx, id)
 }
