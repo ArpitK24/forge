@@ -61,6 +61,9 @@ All notable changes to Forge are documented here. The format follows
   cleared when the retry succeeds.
 
 ### Added
+- Context index: graph searches follow indexed callers and callees from
+  BM25 symbol matches, preserving source locations and per-hop evidence.
+  Runtime retrieval continues to use M1.
 - Context index schema v3 links Go selectors and typed receivers, plus
   Python imports, aliases and direct calls. It backfills earlier caches
   and records resolution counts per language and relationship kind.

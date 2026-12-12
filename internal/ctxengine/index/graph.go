@@ -116,14 +116,28 @@ func (s *Store) GraphSnapshot(ctx context.Context) (Snapshot, error) {
 		return Snapshot{}, err
 	}
 	defer tx.Rollback() //nolint:errcheck // read only
-	var out Snapshot
-	var pending bool
-	if err := tx.QueryRowContext(ctx, `SELECT value,EXISTS(SELECT 1 FROM graph_pending) FROM meta WHERE key='epoch'`).Scan(&out.Epoch, &pending); err != nil {
+	epoch, err := graphEpoch(ctx, tx)
+	if err != nil {
 		return Snapshot{}, err
 	}
-	if pending {
-		return Snapshot{}, ErrGraphPending
+	return readSnapshot(ctx, tx, epoch)
+}
+
+func graphEpoch(ctx context.Context, tx *sql.Tx) (int64, error) {
+	var epoch int64
+
+	var pending bool
+	if err := tx.QueryRowContext(ctx, `SELECT value,EXISTS(SELECT 1 FROM graph_pending) FROM meta WHERE key='epoch'`).Scan(&epoch, &pending); err != nil {
+		return 0, err
 	}
+	if pending {
+		return 0, ErrGraphPending
+	}
+	return epoch, nil
+}
+
+func readSnapshot(ctx context.Context, tx *sql.Tx, epoch int64) (Snapshot, error) {
+	out := Snapshot{Epoch: epoch}
 	rows, err := tx.QueryContext(ctx, `SELECT src.symbol_id,dst.symbol_id,r.kind,r.confidence,r.line,r.col
 		FROM edges e JOIN definitions src ON src.chunk_id=e.source
 		JOIN definitions dst ON dst.chunk_id=e.target JOIN refs r ON r.id=e.ref_id

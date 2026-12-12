@@ -36,6 +36,14 @@ type Graph struct {
 
 // New validates edges and deduplicates equivalent relationships.
 func New(edges []Edge) (*Graph, error) {
+	return NewContext(context.Background(), edges)
+}
+
+// NewContext allows an interrupted cold search to abandon snapshot construction.
+func NewContext(ctx context.Context, edges []Edge) (*Graph, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	g := &Graph{in: make(map[string][]Edge), out: make(map[string][]Edge)}
 	type key struct {
 		from, to string
@@ -43,6 +51,9 @@ func New(edges []Edge) (*Graph, error) {
 	}
 	unique := make(map[key]Edge)
 	for _, e := range edges {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		if e.From == "" || e.To == "" || !(e.Confidence > 0 && e.Confidence <= 1) || weight(e.Kind) == 0 {
 			return nil, fmt.Errorf("graph: invalid edge %+v", e)
 		}
@@ -55,15 +66,23 @@ func New(edges []Edge) (*Graph, error) {
 		}
 	}
 	for _, e := range unique {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		g.out[e.From] = append(g.out[e.From], e)
 		g.in[e.To] = append(g.in[e.To], e)
 	}
 	for _, adj := range []map[string][]Edge{g.in, g.out} {
 		for _, es := range adj {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
 			slices.SortFunc(es, compareEdge)
 		}
 	}
-	g.rankNeighbors()
+	if err := g.rankNeighbors(ctx); err != nil {
+		return nil, err
+	}
 	return g, nil
 }
 
@@ -96,10 +115,13 @@ type neighbor struct {
 	factor float64
 }
 
-func (g *Graph) rankNeighbors() {
+func (g *Graph) rankNeighbors(ctx context.Context) error {
 	g.ranked = make(map[string][]neighbor)
 	for from, edges := range g.out {
 		for _, e := range edges {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
 			add := func(src, dst string) {
 				degree := len(g.in[dst]) + len(g.out[dst])
 				factor := weight(e.Kind) * e.Confidence / math.Sqrt(math.Max(1, float64(degree)/20))
@@ -110,12 +132,18 @@ func (g *Graph) rankNeighbors() {
 		}
 	}
 	for id, ns := range g.ranked {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		slices.SortFunc(ns, func(a, b neighbor) int {
 			return cmp.Or(cmp.Compare(b.factor, a.factor), cmp.Compare(a.id, b.id), compareEdge(a.edge, b.edge))
 		})
 		seen := make(map[string]bool)
 		unique := ns[:0]
 		for _, n := range ns {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
 			if !seen[n.id] {
 				unique = append(unique, n)
 				seen[n.id] = true
@@ -123,6 +151,7 @@ func (g *Graph) rankNeighbors() {
 		}
 		g.ranked[id] = unique
 	}
+	return ctx.Err()
 }
 
 func compareEdge(a, b Edge) int {

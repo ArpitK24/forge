@@ -50,3 +50,25 @@ GraphSnapshot returns directed edges with source locations and an epoch.
 Callers combining separate lexical and graph reads must check that the
 epoch stayed the same. Future extractor changes must invalidate affected
 cached facts, including files whose source hashes have not changed.
+
+## Indexed traversal (M2.3)
+
+Store.SearchGraph accepts the same tokenized terms and BM25 options as
+Search. It returns the lexical hits, up to 20 distinct symbol seeds and
+the related symbols in one index generation. Only named chunks seed the
+graph. Their scores are divided by the strongest positive symbol score.
+Equal lexical scores break ties by path, name and source span.
+
+Expansion follows callers and callees for at most two hops, with 20
+neighbors per node, 0.65 decay and 100 unique IDs including the seeds.
+Discovery paths preserve the original direction and one-based reference
+locations. Repeated equivalent sites use the earliest location. Results
+include IDs and evidence for ranking. They do not yet change M1 packing.
+
+The first seeded search after an epoch change reads the full edge snapshot
+in the same SQLite transaction as the lexical hits, then builds adjacency
+after releasing the connection. Subsequent searches reuse that immutable
+graph. Concurrent cold readers may build independent copies. A pending
+backfill returns ErrGraphPending. Canceled searches return an error without
+partial discoveries. Use BenchmarkTraversal to measure warm search plus
+expansion separately from indexing, graph construction and packing.
