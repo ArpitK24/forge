@@ -2,6 +2,7 @@ package index
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"sort"
 	"strings"
@@ -44,6 +45,14 @@ var DefaultSearchOptions = SearchOptions{Limit: 2000, PathWeight: 1, NameWeight:
 // symbols.Terms) over the chunk index. Hits come back best first with
 // ties broken by chunk id, which follows path order on a cold index.
 func (s *Store) Search(ctx context.Context, terms []string, opt SearchOptions) ([]Hit, error) {
+	return search(ctx, s.db, terms, opt, false)
+}
+
+type rowsQueryer interface {
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+}
+
+func search(ctx context.Context, db rowsQueryer, terms []string, opt SearchOptions, stable bool) ([]Hit, error) {
 	q := matchExpr(terms)
 	if q == "" {
 		return nil, nil
@@ -51,14 +60,20 @@ func (s *Store) Search(ctx context.Context, terms []string, opt SearchOptions) (
 	if opt.Limit <= 0 {
 		opt.Limit = DefaultSearchOptions.Limit
 	}
-	rows, err := s.db.QueryContext(ctx, `
+	// Keep the historical M1 tie order. Graph seeds must be stable even
+	// when incremental edits have reassigned chunk row IDs.
+	tie := "c.id"
+	if stable {
+		tie = "f.path, c.name, c.start_line, c.end_line, c.id"
+	}
+	rows, err := db.QueryContext(ctx, `
 		SELECT c.id, f.path, c.kind, c.name, c.start_line, c.end_line, c.signature, c.tokens,
 		       bm25(chunks_fts, ?, ?, ?) AS s
 		FROM chunks_fts
 		JOIN chunks c ON c.id = chunks_fts.rowid
 		JOIN files f ON f.id = c.file_id
 		WHERE chunks_fts MATCH ?
-		ORDER BY s, c.id
+		ORDER BY s, `+tie+`
 		LIMIT ?`, opt.PathWeight, opt.NameWeight, opt.BodyWeight, q, opt.Limit)
 	if err != nil {
 		return nil, fmt.Errorf("index: search: %w", err)

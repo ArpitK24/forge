@@ -25,6 +25,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	_ "modernc.org/sqlite" // pure-Go SQLite with FTS5
 )
@@ -70,8 +71,9 @@ var schema = []string{
 // access goes through one connection, so writers never see SQLITE_BUSY
 // from themselves.
 type Store struct {
-	db *sql.DB
-	mu sync.Mutex // serializes write transactions
+	db        *sql.DB
+	mu        sync.Mutex // serializes write transactions
+	traversal atomic.Pointer[traversalCache]
 }
 
 // Open opens (creating if needed) the index database at path. A stale

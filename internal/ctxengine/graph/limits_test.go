@@ -158,3 +158,13 @@ func BenchmarkBuildHub(b *testing.B) {
 		}
 	}
 }
+
+func TestCancelDuringConstruction(t *testing.T) {
+	edges := denseGraph(t, 1000).Outgoing("hub")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	g, err := NewContext(&cancelAfterChecks{ctx, cancel, 100}, edges)
+	if err != context.Canceled || g != nil {
+		t.Fatalf("partial graph: %v, %v", g, err)
+	}
+}
