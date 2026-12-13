@@ -41,7 +41,6 @@ func TestRuntimeCost(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "index.db")
 	s, err := index.Open(path)
 	check(err)
-	defer s.Close()
 	src := index.NewDirSource(root, retrieve.Indexable)
 	start := time.Now()
 	_, err = s.Sync(ctx, src)
@@ -59,6 +58,15 @@ func TestRuntimeCost(t *testing.T) {
 		size += st.Size()
 	}
 	t.Logf("mode=%s files=%d cold=%s index_bytes=%d", mode, len(paths), cold, size)
+	// WAL auto-checkpointing can double the live footprint at larger sizes.
+	// Measure the closed database separately before warming the read path.
+	check(s.Close())
+	db, err := os.Stat(path)
+	check(err)
+	t.Logf("closed_bytes=%d", db.Size())
+	s, err = index.Open(path)
+	check(err)
+	defer s.Close()
 	read := func(p string) (string, bool) { b, e := src.Read(p); return string(b), e == nil }
 	queries := []string{"QueryFromMessages", "RunQueryLoop", "ParseActivity", "ContextProvider", "Refresh", "NewDirSource", "SearchGraph", "ToolResult", "BuildSystemPrompt", "ApplySettings"}
 	var warm []time.Duration

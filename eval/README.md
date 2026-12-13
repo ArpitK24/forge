@@ -21,7 +21,7 @@ imports `internal/tools`.
 
 ## M2 release evaluation
 
-See the [frozen comparison protocol](m2/protocol.md), [internal results](m2/internal.md) and [held-out results](m2/verified-heldout.md). The `m2-no-graph` baseline selects the real M2 fallback. Including it enables schema 2 with repository, base commit and rendered token count on each task. Earlier reports retain schema 1.
+See the [M2.6 decision](m2/README.md), [frozen comparison protocol](m2/protocol.md), [internal results](m2/internal.md) and [held-out results](m2/verified-heldout.md). The `m2-no-graph` baseline selects the real M2 fallback. Including it enables schema 2 with repository, base commit and rendered token count on each task. Earlier reports retain schema 1.
 
 ## Quick start
 

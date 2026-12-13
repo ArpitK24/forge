@@ -36,3 +36,33 @@ done
 Check the input hashes above before scoring. The pinned manifest hashes cover each expected task ID, repository and base commit in sorted order. The checker rejects changed manifests in the reports, skipped tasks, incompatible configurations and differing report bytes (exit 2). A measured quality miss produces a report and exits 1. Results use the harness's six-decimal precision. Small repository slices are descriptive. The default gating decision also needs the runtime measurements and CI.
 
 Run `go test -count=1 ./internal/ctxengine/{engine,retrieve}` in Bash for multi-turn edits, activity ranking, refresh contention, cancellation and fallback. Function recall excludes tasks with no gold functions. Only files with actual code bodies count toward gold-in-pack. The static benchmark measures retrieval, not issue resolution.
+
+## Runtime cost on Linux
+
+Use Go 1.26.12 and a clean copy of the M2.5 checkout for all three arms. M1 on the historical index measures the cost of adding graph storage. Current M1 and M2 share the current index. Report both ratios to separate ranking cost from changes to storage. Compare medians of three runs per arm on the same four logical CPUs, after the scoring jobs stop. The primary historical baseline is the M1 merge commit. Run the following from the project root in Bash.
+
+```sh
+work=$(mktemp -d)
+git worktree add --detach "$work/fixture" cbdc4ee74fcee6ec7b4359ea21dc09a28696fa43
+git worktree add --detach "$work/m1" b49dba1bf22776436ff2e41b80f2fa09f72322cd
+mkdir -p "$work/m1/eval/m2"
+cp eval/m2/perf_test.go "$work/m1/eval/m2/"
+(cd "$work/m1" && go test -c -o "$work/legacy" ./eval/m2)
+go test -c -o "$work/current" ./eval/m2
+export FORGE_PERF_ROOT="$work/fixture" GOMAXPROCS=4
+for mode in legacy m1 m2 m2 m1 legacy m1 legacy m2; do
+  bin="$work/current"
+  export FORGE_PERF_RANKER="$mode"
+  if [ "$mode" = legacy ]; then
+    bin="$work/legacy"
+    export FORGE_PERF_RANKER=m1
+  fi
+  echo "$mode"
+  taskset -c 0-3 "$bin" -test.run '^TestRuntimeCost$' -test.v
+done
+git worktree remove "$work/fixture"
+rm "$work/m1/eval/m2/perf_test.go"
+git worktree remove "$work/m1"
+```
+
+The cold timer covers Sync on an empty index, excluding database open. Live footprint includes WAL and shared memory. Close the database to measure its checkpointed size and reopen before the warm-up. Each fresh process runs ten fixed queries once to warm up, then 20 times each for measured p50/p95. Each refresh distribution includes 200 edits across the 40 largest Go files. Disk timing includes stat and read, excluding the preceding write. Peak memory is the Linux process high-water RSS across the entire fixture. Wall-clock measurements are kept out of the deterministic reports.
