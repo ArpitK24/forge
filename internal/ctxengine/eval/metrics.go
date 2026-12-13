@@ -25,7 +25,10 @@ var MetricNames = []string{MFileR1, MFileR3, MFileR5, MFileR10, MFuncR5, MFuncR1
 
 // TaskResult is one baseline's outcome on one task.
 type TaskResult struct {
-	ID string `json:"id"`
+	ID             string `json:"id"`
+	Repo           string `json:"repo,omitempty"`
+	BaseCommit     string `json:"base_commit,omitempty"`
+	RenderedTokens int    `json:"rendered_tokens,omitempty"`
 	// Metrics holds every metric that is defined for the task. Function
 	// recall is absent when the task has no gold functions.
 	Metrics    map[string]float64 `json:"metrics"`

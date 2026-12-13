@@ -179,6 +179,15 @@ jobs:
             diff eval/baselines/internal.json run1.json | head -40 || true
           fi
 
+      - name: Check M2 internal quality and determinism
+        run: |
+          set -euo pipefail
+          for jobs in 2 4; do
+            ./forge-eval eval retrieval --dataset internal --repo ArpitK24/forge=. \
+              --baseline m1,m2,m2-no-graph --no-fetch --strict --jobs "$jobs" --out "m2-$jobs.json"
+          done
+          go run ./eval/m2 m2-2.json m2-4.json | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Upload results
         uses: actions/upload-artifact@v7
         with:

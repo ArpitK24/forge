@@ -2,6 +2,7 @@ package eval
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"flag"
 	"fmt"
@@ -104,9 +105,9 @@ func newFlagSet(name string, stderr io.Writer) *flag.FlagSet {
 
 func cmdRetrieval(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	fs := newFlagSet("retrieval", stderr)
-	dataset := fs.String("dataset", "internal", "internal | lite | verified | verified-dev")
+	dataset := fs.String("dataset", "internal", "internal | lite | verified | verified-dev | verified-heldout")
 	tasksPath := fs.String("tasks", "", "read tasks from this JSONL instead of the dataset's default")
-	baselines := fs.String("baseline", "b0,b1,b2,m1", "comma-separated baselines: b0, b1 (= b1-1k,b1-4k), b1-1k, b1-4k, b2, m1, m2")
+	baselines := fs.String("baseline", "b0,b1,b2,m1", "comma-separated baselines: b0, b1 (= b1-1k,b1-4k), b1-1k, b1-4k, b2, m1, m2, m2-no-graph")
 	budget := fs.Int("budget", DefaultBudget, "pack token budget")
 	out := fs.String("out", "", "write the JSON report here (default stdout)")
 	evalDir := fs.String("eval-dir", "eval", "directory holding tasks/ and splits/")
@@ -131,6 +132,9 @@ func cmdRetrieval(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	tasks, err := loadDataset(*dataset, *tasksPath, *evalDir, *cacheDir)
 	if err != nil {
 		return err
+	}
+	if *dataset == "verified-heldout" && (*tasksPath != "" || *limit != 0 || *includeTests || !*strict) {
+		return usageError{"verified-heldout requires --strict and the full unmodified split"}
 	}
 	if *includeTests {
 		for i := range tasks {
@@ -192,7 +196,7 @@ func loadDataset(name, tasksPath, evalDir, cacheDir string) ([]Task, error) {
 	switch name {
 	case "internal":
 		return ReadTasks(filepath.Join(evalDir, "tasks", "internal.jsonl"))
-	case "lite", "verified", "verified-dev":
+	case "lite", "verified", "verified-dev", "verified-heldout":
 		d := SWEBenchVerified
 		if name == "lite" {
 			d = SWEBenchLite
@@ -201,9 +205,21 @@ func loadDataset(name, tasksPath, evalDir, cacheDir string) ([]Task, error) {
 		if err != nil {
 			return nil, err
 		}
+		if name == "verified-heldout" {
+			data, err := os.ReadFile(d.CachePath(cacheDir))
+			if err != nil {
+				return nil, fmt.Errorf("read frozen Verified cache (run forge eval fetch-swebench --dataset verified): %w", err)
+			}
+			if fmt.Sprintf("%x", sha256.Sum256(data)) != "985a5d7bf9dee303ebd1417ded246fd8323c15800eba8b9e53ca62c4dbd97d57" {
+				return nil, fmt.Errorf("dataset differs from frozen M2.6 Verified cache")
+			}
+		}
 		tasks, err := LoadSWEBench(d.CachePath(cacheDir), d, dev)
 		if err != nil {
 			return nil, err
+		}
+		if name == "verified-heldout" {
+			return heldout(tasks, dev)
 		}
 		if name != "verified-dev" {
 			return tasks, nil
@@ -219,7 +235,7 @@ func loadDataset(name, tasksPath, evalDir, cacheDir string) ([]Task, error) {
 		}
 		return out, nil
 	}
-	return nil, usageError{fmt.Sprintf("unknown dataset %q (want internal, lite, verified or verified-dev)", name)}
+	return nil, usageError{fmt.Sprintf("unknown dataset %q (want internal, lite, verified, verified-dev or verified-heldout)", name)}
 }
 
 // SummaryTable renders the aggregate metrics as a Markdown table.
@@ -324,4 +340,25 @@ func progressWriter(quiet bool, w io.Writer) io.Writer {
 		return nil
 	}
 	return w
+}
+
+func heldout(tasks []Task, dev map[string]bool) ([]Task, error) {
+	if len(tasks) != SWEBenchVerified.Rows || len(dev) != DefaultDevSize {
+		return nil, fmt.Errorf("expected 500 Verified rows and 100 dev IDs")
+	}
+	seen := map[string]bool{}
+	var out []Task
+	for _, t := range tasks {
+		if t.ID == "" || seen[t.ID] || t.BaseCommit == "" || t.Repo == "" || t.ProblemStatement == "" {
+			return nil, fmt.Errorf("invalid or duplicate task %q", t.ID)
+		}
+		seen[t.ID] = true
+		if !dev[t.ID] {
+			out = append(out, t)
+		}
+	}
+	if len(out) != len(tasks)-len(dev) {
+		return nil, fmt.Errorf("missing dev IDs in Verified cache")
+	}
+	return out, nil
 }

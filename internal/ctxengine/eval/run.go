@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"slices"
 	"sort"
 	"sync"
 
@@ -138,6 +139,9 @@ func Run(ctx context.Context, tasks []Task, src SnapshotSource, cfg RunConfig) (
 		Skipped:       []Skip{},
 		Paired:        []Paired{},
 	}
+	if slices.Contains(cfg.Baselines, "m2-no-graph") {
+		rep.SchemaVersion = 2
+	}
 	per := make([][]TaskResult, len(rets))
 	for _, o := range outcomes {
 		if o.err != nil {
@@ -216,6 +220,21 @@ func runTask(ctx context.Context, t Task, src SnapshotSource, rets []retrieve.Re
 		return o
 	}
 	q := retrieve.Query{ProblemStatement: t.ProblemStatement}
+	if slices.Contains(cfg.Baselines, "m2-no-graph") {
+		results, err := retrieve.CompareIndex(ctx, corpus, q, cfg.Budget, rets)
+		if err != nil {
+			o.err = err
+			return o
+		}
+		for _, res := range results {
+			row := Score(t, res)
+			row.Repo = t.Repo
+			row.BaseCommit = t.BaseCommit
+			row.RenderedTokens = tokens.Estimate(retrieve.RenderPack(math.MaxInt, cfg.Budget, res.Pack))
+			o.results = append(o.results, row)
+		}
+		return o
+	}
 	for _, r := range rets {
 		res, err := r.Retrieve(ctx, corpus, q, cfg.Budget)
 		if err != nil {
