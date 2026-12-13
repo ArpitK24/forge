@@ -94,7 +94,7 @@ func (m M2) RetrieveIndexWithStats(ctx context.Context, s *index.Store, q Query,
 	if len(extra) == 0 {
 		return fallback("no_graph_hits", nil)
 	}
-	r := hybrid(tr, extra, act.Files, available, read, stats)
+	r := hybrid(tr, extra, act.Files, available, read, stats, queryIntent(q.ProblemStatement))
 	if err := ctx.Err(); err != nil {
 		return Result{}, err
 	}
@@ -152,7 +152,7 @@ func lexicalFiles(hits []index.Hit) (map[string]signals, float64) {
 	return perFile, filePeak
 }
 
-func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, budget int, read func(string) (string, bool), stats *Stats) Result {
+func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, budget int, read func(string) (string, bool), stats *Stats, prompt intent) Result {
 	var peak, active float64
 	for _, h := range tr.Hits {
 		peak = max(peak, h.Score)
@@ -161,6 +161,7 @@ func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, 
 		active = max(active, a)
 	}
 	links := graphSignals(tr.Related)
+	weights := map[string]float64{}
 	perFile, filePeak := lexicalFiles(tr.Hits)
 	perChunk := map[int64]signals{}
 	var hits []index.Hit
@@ -177,7 +178,15 @@ func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, 
 		f := perFile[h.Path]
 		f.graph = max(f.graph, v.graph)
 		perFile[h.Path] = f
-		h.Score = blend(v.lex, v.graph*specificity, unitSignal(activity[h.Path], active))
+		w, ok := weights[h.Path]
+		if !ok {
+			w = 1
+			if activity[h.Path] == 0 {
+				w = prompt.weight(h.Path)
+			}
+			weights[h.Path] = w
+		}
+		h.Score = quantize(w * blend(v.lex, v.graph*specificity, unitSignal(activity[h.Path], active)))
 		if h.Name != "" {
 			syms = append(syms, scored{h.SymbolID(), h.Score})
 		}
@@ -190,7 +199,11 @@ func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, 
 	}
 	var paths []scored
 	for path, v := range perFile {
-		paths = append(paths, scored{path, blend(unitSignal(v.lex, filePeak), v.graph, unitSignal(activity[path], active))})
+		w := weights[path]
+		if w == 0 {
+			w = 1
+		}
+		paths = append(paths, scored{path, w * blend(unitSignal(v.lex, filePeak), v.graph, unitSignal(activity[path], active))})
 	}
 	result := Result{Files: rank(paths), Symbols: rank(syms)}
 	slices.SortFunc(hits, func(a, b index.Hit) int {
@@ -233,7 +246,7 @@ func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budg
 			lexical = append(lexical, h)
 		case v.lex == 0 && v.graph > 0 && len(related) == 0:
 			related = append(related, h)
-		case v.lex >= DefaultM1Options.PackMinScore || h.Score >= hits[0].Score*DefaultM1Options.PackMinScore:
+		case v.lex >= DefaultM1Options.PackMinScore || h.Score >= max(hits[0].Score, .6)*DefaultM1Options.PackMinScore:
 			rest = append(rest, h)
 		case !strong && v.graph >= .5:
 			strong = true

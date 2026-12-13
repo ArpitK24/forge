@@ -1,0 +1,108 @@
+name: M2 release evidence
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'feat/m2-7-ranking' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        split: [verified, fresh]
+        workers: [3, 4]
+    outputs:
+      verified3: ${{ steps.score.outputs.verified3 }}
+      verified4: ${{ steps.score.outputs.verified4 }}
+      fresh3: ${{ steps.score.outputs.fresh3 }}
+      fresh4: ${{ steps.score.outputs.fresh4 }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.12"
+      - name: Build, verify inputs and score
+        id: score
+        env:
+          SPLIT: ${{ matrix.split }}
+          WORKERS: ${{ matrix.workers }}
+          GOMEMLIMIT: 6GiB
+        shell: bash
+        run: |
+          set -euo pipefail
+          go build -o /tmp/forge ./cmd/forge
+          go build -o /tmp/check ./eval/m2
+          /tmp/forge eval fetch-swebench --dataset verified
+          echo "985a5d7bf9dee303ebd1417ded246fd8323c15800eba8b9e53ca62c4dbd97d57  $HOME/.cache/forge/eval/datasets/swe-bench-verified.jsonl" | sha256sum -c -
+          args=()
+          if [[ "$SPLIT" == fresh ]]; then
+            go run ./eval/m2/fresh > /tmp/fresh.jsonl
+            echo '4bea30b09aba146b99e640b381c5c5251825a63080455857cef3aafdc503d7b6  /tmp/fresh.jsonl' | sha256sum -c -
+            args+=(--tasks /tmp/fresh.jsonl)
+          fi
+          # Only git objects are read. Never check out or execute corpus code.
+          if ! /tmp/forge eval retrieval --dataset "$SPLIT-heldout" "${args[@]}" \
+              --baseline m1,m2,m2-no-graph --budget 8192 --strict --jobs "$WORKERS" \
+              --out /tmp/report.json 2>/tmp/progress; then
+            grep -c ' skipped$' /tmp/progress || true
+            exit 1
+          fi
+          /tmp/check --single /tmp/report.json | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "$SPLIT$WORKERS=$(sha256sum /tmp/report.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  replay:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Match SHA-256 digests across worker counts
+        env:
+          V3: ${{ needs.quality.outputs.verified3 }}
+          V4: ${{ needs.quality.outputs.verified4 }}
+          F3: ${{ needs.quality.outputs.fresh3 }}
+          F4: ${{ needs.quality.outputs.fresh4 }}
+        run: |
+          test -n "$V3" && test "$V3" = "$V4" || exit 1
+          test -n "$F3" && test "$F3" = "$F4" || exit 1
+
+  runtime:
+    if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'feat/m2-7-ranking' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.12"
+      - name: Compare historical M1, current M1 and M2
+        shell: bash
+        run: |
+          set -euo pipefail
+          git worktree add --detach /tmp/fixture cbdc4ee74fcee6ec7b4359ea21dc09a28696fa43
+          git worktree add --detach /tmp/legacy b49dba1bf22776436ff2e41b80f2fa09f72322cd
+          mkdir -p /tmp/legacy/eval/m2
+          cp eval/m2/perf_test.go /tmp/legacy/eval/m2/
+          (cd /tmp/legacy && go test -c -o /tmp/original ./eval/m2)
+          go test -c -o /tmp/current ./eval/m2
+          export FORGE_PERF_ROOT=/tmp/fixture GOMAXPROCS=4
+          for mode in legacy m1 m2 m2 m1 legacy m1 legacy m2; do
+            bin=/tmp/current
+            export FORGE_PERF_RANKER="$mode"
+            if [[ "$mode" == legacy ]]; then
+              bin=/tmp/original
+              export FORGE_PERF_RANKER=m1
+            fi
+            echo "$mode"
+            taskset -c 0-3 "$bin" -test.run '^TestRuntimeCost$' -test.v
+          done

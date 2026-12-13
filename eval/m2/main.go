@@ -22,23 +22,29 @@ import (
 var manifests = map[string]string{
 	"internal":         "8508fa17fabce62cdc153b74b8015952fb45aacaf1d7b851b47deae7a1c01eb2",
 	"verified-heldout": "531a1574cdbc02e84b8bea3a0e49f204ca6ebce09fae9426cc1caedf541ff210",
+	"fresh-heldout":    "be5d4ba368ecf1ac4ae1c63ca8109f85d85f466ed50d11a181ac7b639988cdb2",
 }
 
 func main() {
 	if len(os.Args) != 3 {
-		fmt.Fprintln(os.Stderr, "usage: go run ./eval/m2 first.json repeat.json")
+		fmt.Fprintln(os.Stderr, "usage: go run ./eval/m2 first.json repeat.json OR --single report.json")
 		os.Exit(2)
 	}
-	a, err := os.ReadFile(os.Args[1])
+	single := os.Args[1] == "--single"
+	a, err := os.ReadFile(os.Args[2])
 	if err != nil {
 		fail(err)
 	}
-	b, err := os.ReadFile(os.Args[2])
-	if err != nil {
-		fail(err)
-	}
-	if !bytes.Equal(a, b) {
-		fail(fmt.Errorf("reports differ"))
+	label := "Single report has"
+	if !single {
+		label = "Both reports have"
+		b, err := os.ReadFile(os.Args[1])
+		if err != nil {
+			fail(err)
+		}
+		if !bytes.Equal(a, b) {
+			fail(fmt.Errorf("reports differ"))
+		}
 	}
 	var r eval.Report
 	if err = json.Unmarshal(a, &r); err != nil {
@@ -47,7 +53,7 @@ func main() {
 	if err = validate(r); err != nil {
 		fail(err)
 	}
-	fmt.Printf("# %s\n\n%d/%d tasks scored. Both reports have SHA-256 `%x`.\n\n", r.Dataset, r.Scored, r.Tasks, sha256.Sum256(a))
+	fmt.Printf("# %s\n\n%d/%d tasks scored. %s SHA-256 `%x`.\n\n", r.Dataset, r.Scored, r.Tasks, label, sha256.Sum256(a))
 	if !summary(os.Stdout, r) {
 		os.Exit(1)
 	}
@@ -56,7 +62,7 @@ func main() {
 func fail(err error) { fmt.Fprintln(os.Stderr, err); os.Exit(2) }
 
 func validate(r eval.Report) error {
-	n := map[string]int{"internal": 34, "verified-heldout": 400}[r.Dataset]
+	n := map[string]int{"internal": 34, "verified-heldout": 400, "fresh-heldout": 400}[r.Dataset]
 	if n == 0 || r.Tasks != n || r.Scored != n || len(r.Skipped) != 0 || len(r.Baselines) != 3 {
 		return fmt.Errorf("expected complete paired comparison")
 	}
