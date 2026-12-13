@@ -94,7 +94,7 @@ func (m M2) RetrieveIndexWithStats(ctx context.Context, s *index.Store, q Query,
 	if len(extra) == 0 {
 		return fallback("no_graph_hits", nil)
 	}
-	r := hybrid(tr, extra, act.Files, available, read, stats, queryIntent(q.ProblemStatement))
+	r := hybrid(tr, extra, act.Files, available, packSource{read: read, store: s}, stats, queryIntent(q.ProblemStatement))
 	if err := ctx.Err(); err != nil {
 		return Result{}, err
 	}
@@ -152,7 +152,7 @@ func lexicalFiles(hits []index.Hit) (map[string]signals, float64) {
 	return perFile, filePeak
 }
 
-func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, budget int, read func(string) (string, bool), stats *Stats, prompt intent) Result {
+func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, budget int, read packSource, stats *Stats, prompt intent) Result {
 	var peak, active float64
 	for _, h := range tr.Hits {
 		peak = max(peak, h.Score)
@@ -231,7 +231,7 @@ func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, 
 
 // Reserve the first two body opportunities for a strong lexical hit and
 // a graph-only discovery. Ranking remains independent of packing order.
-func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budget int, read func(string) (string, bool), bodies map[string]bool) Pack {
+func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budget int, read packSource, bodies map[string]bool) Pack {
 	if len(hits) == 0 || budget <= 0 {
 		return Pack{}
 	}

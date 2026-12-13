@@ -54,7 +54,7 @@ func TestIntentRanksAndPacks(t *testing.T) {
 		{"fix charge tests", nil, "app_test.go"},
 		{"fix charge", map[string]float64{"app_test.go": 1}, "app_test.go"},
 	} {
-		r := hybrid(tr, nil, tc.activity, 8192, read, nil, queryIntent(tc.prompt))
+		r := hybrid(tr, nil, tc.activity, 8192, packSource{read: read}, nil, queryIntent(tc.prompt))
 		if len(r.Files) != 2 || r.Files[0] != tc.want || !strings.HasPrefix(r.Symbols[0], tc.want+"::") || !reflect.DeepEqual(r.Pack.Files, r.Files) {
 			t.Fatalf("%s: %+v", tc.prompt, r)
 		}

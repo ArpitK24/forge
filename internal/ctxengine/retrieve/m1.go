@@ -176,8 +176,13 @@ func (m M1) RetrieveIndexWithStats(ctx context.Context, s *index.Store, q Query,
 		syms = append(syms, scored{key: h.SymbolID(), score: h.Score + o.SymbolFileWeight*fileScore[h.Path]/best*hits[0].Score})
 	}
 	res := Result{Files: files, Symbols: rank(syms)}
-	res.Pack = m.pack(hits, act.Files, files, budget, read, nil)
+	res.Pack = m.pack(hits, act.Files, files, budget, packSource{read: read}, nil)
 	return res, nil
+}
+
+type packSource struct {
+	read  func(string) (string, bool)
+	store *index.Store
 }
 
 // pack is the Milestone 1 packer, a simplified §10 allocator: chunk
@@ -185,7 +190,7 @@ func (m M1) RetrieveIndexWithStats(ctx context.Context, s *index.Store, q Query,
 // while they fit and score at least PackMinScore of the best; then
 // signature lines (L2) for further matches in those files. Output is
 // grouped by file in rank order, chunks in line order.
-func (m M1) pack(hits []index.Hit, activity map[string]float64, files []string, budget int, read func(string) (string, bool), bodies map[string]bool) Pack {
+func (m M1) pack(hits []index.Hit, activity map[string]float64, files []string, budget int, src packSource, bodies map[string]bool) Pack {
 	o := m.Opts
 	// Chunks in files the session touched get the same activity
 	// boost their file got, so an edited file's matches are packed
@@ -212,23 +217,18 @@ func (m M1) pack(hits []index.Hit, activity map[string]float64, files []string, 
 	}
 	sel := map[string][]item{}
 	used := map[int64]bool{}
-	chunkCache := map[string][]index.Chunk{}
+	chunkCache := map[string]index.BodyLookup{}
 	chunkText := func(h index.Hit) (string, bool) {
 		cs, ok := chunkCache[h.Path]
 		if !ok {
-			content, ok := read(h.Path)
+			content, ok := src.read(h.Path)
 			if !ok {
 				return "", false
 			}
-			cs = index.Chunks(h.Path, []byte(content))
+			cs = src.store.Bodies(h.Path, content)
 			chunkCache[h.Path] = cs
 		}
-		for _, c := range cs {
-			if c.Start == h.Start && c.Name == h.Name && c.Kind == h.Kind {
-				return c.Text, true
-			}
-		}
-		return "", false
+		return cs(h)
 	}
 	headerBytes := func(f string) int { return len("=== " + f + " ===\n") }
 	bodyHead := func(h index.Hit) string {

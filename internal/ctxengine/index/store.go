@@ -71,6 +71,7 @@ var schema = []string{
 // access goes through one connection, so writers never see SQLITE_BUSY
 // from themselves.
 type Store struct {
+	bodies    bodyCache
 	db        *sql.DB
 	mu        sync.Mutex // serializes write transactions
 	traversal atomic.Pointer[traversalCache]
