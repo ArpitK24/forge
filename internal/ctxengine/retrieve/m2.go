@@ -15,8 +15,14 @@ import (
 // M2 is opt-in. DisableGraph exercises the same fallback as an unavailable index.
 type M2 struct{ DisableGraph bool }
 
-func NewM2() M2         { return M2{} }
-func (M2) Name() string { return "m2" }
+func NewM2() M2 { return M2{} }
+
+func (m M2) Name() string {
+	if m.DisableGraph {
+		return "m2-no-graph"
+	}
+	return "m2"
+}
 
 func (m M2) Retrieve(ctx context.Context, c *Corpus, q Query, budget int) (Result, error) {
 	s, err := index.OpenMemory()

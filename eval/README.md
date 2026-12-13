@@ -1,4 +1,4 @@
-# Context-engine evaluation (Milestones 0–1)
+# Context-engine evaluation (Milestones 0–2)
 
 This directory holds the data for `forge eval`, the hidden harness that
 measures Forge's context engine (design doc §13–14). Milestone 0 is
@@ -18,6 +18,10 @@ The code lives in `internal/ctxengine/` (`symbols`, `tokens`, `index`,
 `retrieve`, `engine`, `eval`). Its only third-party dependency is the
 pure-Go SQLite driver `modernc.org/sqlite` (used by `index`), and it never
 imports `internal/tools`.
+
+## M2 release evaluation
+
+See the [frozen comparison protocol](m2/protocol.md), [internal results](m2/internal.md) and [held-out results](m2/verified-heldout.md). The `m2-no-graph` baseline selects the real M2 fallback. Including it enables schema 2 with repository, base commit and rendered token count on each task. Earlier reports retain schema 1.
 
 ## Quick start
 
@@ -40,7 +44,7 @@ git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'
 
 | flag | default | meaning |
 |---|---|---|
-| `--dataset` | `internal` | `internal`, `lite` (300), `verified` (500), `verified-dev` (100) |
+| `--dataset` | `internal` | `internal`, `lite` (300), `verified` (500), `verified-dev` (100), `verified-heldout` (400, requires `--strict`) |
 | `--tasks` | | read tasks from any JSONL file instead |
 | `--baseline` | `b0,b1,b2,m1` | `b1` expands to `b1-1k,b1-4k` |
 | `--budget` | `8192` | pack token budget |
