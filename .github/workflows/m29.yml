@@ -1,0 +1,64 @@
+name: M2.9 paired repairs
+on:
+  workflow_dispatch:
+  push:
+    branches: [eval/m2-9-context]
+    paths: ['.github/workflows/m29.yml']
+permissions:
+  contents: read
+jobs:
+  internal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.12'
+      - name: Test reproducibility and internal quality
+        run: |
+          git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pr/*'
+          go build -o /tmp/forge-eval ./cmd/forge
+          for jobs in 2 4; do
+            /tmp/forge-eval eval retrieval --dataset internal --repo ArpitK24/forge=. \
+              --baseline m1,m2,m2-no-graph --no-fetch --strict --jobs "$jobs" --out "m2-$jobs.json"
+          done
+          go run ./eval/m2 m2-2.json m2-4.json | tee -a "$GITHUB_STEP_SUMMARY"
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [django, sympy]
+        model: [muse-ember-1.1, flint-v1.1]
+    env:
+      EVAL_M29: '1'
+      MODEL: ${{ matrix.model }}
+      PROJECT: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.12'
+      - name: Test retrieval and fallback
+        run: go test -count=1 ./internal/ctxengine/retrieve ./internal/ctxengine/engine
+      - name: Test scoring
+        run: python3 -m unittest discover -s eval/m28
+      - name: Validate controls and build clean packs
+        run: bash eval/m28/prepare.sh
+      - name: Compare paired model completions
+        env:
+          FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
+        run: python3 eval/m28/run.py
+      - name: Score patches without model credentials
+        run: python3 eval/m28/check.py score
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m29-${{ matrix.model }}-${{ matrix.project }}
+          path: results.json
+          if-no-files-found: error
