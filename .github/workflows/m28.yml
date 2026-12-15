@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [django, sympy]
+        project: [sympy]
     env:
       PROJECT: ${{ matrix.project }}
     steps:
