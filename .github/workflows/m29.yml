@@ -1,9 +1,6 @@
 name: M2.9 paired repairs
 on:
   workflow_dispatch:
-  push:
-    branches: [eval/m2-9-context]
-    paths: ['.github/workflows/m29.yml']
 permissions:
   contents: read
 jobs:
