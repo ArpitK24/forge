@@ -1,0 +1,39 @@
+name: M2 FreeAI pilot
+on:
+  push:
+    branches: [eval/m2-freeai-pilot]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify free model access
+        env:
+          FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          key=os.environ['FREEAI_API_KEY']
+          if not key: raise SystemExit("Missing FREEAI_API_KEY")
+          req=urllib.request.Request('https://www.freeai.com/api/v1/models', headers={'Authorization':'Bearer '+key})
+          with urllib.request.urlopen(req, timeout=45) as r:
+              print([x['id'] for x in json.load(r)['data']][:40])
+          PY
+      - uses: actions/setup-go@v7
+        if: hashFiles('eval/pilot/run.py') != ''
+        with:
+          go-version: '1.26.12'
+      - name: Prepare public tasks
+        if: hashFiles('eval/pilot/run.py') != ''
+        run: bash eval/pilot/prepare.sh
+      - name: Compare paired completions
+        if: hashFiles('eval/pilot/run.py') != ''
+        env:
+          FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
+        run: python3 eval/pilot/run.py
