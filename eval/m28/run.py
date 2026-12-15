@@ -9,13 +9,15 @@ import time
 import urllib.request
 
 root = Path('/tmp/paired')
-model = 'cheaperinference/muse-ember-1.1'
+new = os.environ.get('EVAL_M29') == '1'
+actual = os.environ['MODEL'] if new else 'muse-ember-1.1'
+model = 'cheaperinference/' + actual
 project = os.environ['PROJECT']
 rng = random.Random(37)
-arms = ['none','m1','m2']
+arms = ['m1','m2'] if new else ['none','m1','m2']
 jobs = []
 for name in json.loads((root/'ids').read_text()):
-    jobs.extend((name,a) for a in rng.sample(arms,3))
+    jobs.extend((name,a) for a in rng.sample(arms,len(arms)))
 
 
 def run(job):
@@ -44,6 +46,8 @@ def run(job):
     answer=(result['choices'][0]['message'].get('content') or '').strip()
     answer=re.sub(r'^\x60{3}(?:json)?\s*|\s*\x60{3}$', '', answer)
     print('finish',name,arm,result['choices'][0].get('finish_reason'),len(answer),flush=True)
+    if new and result.get('model') != os.environ['MODEL']:
+        raise SystemExit('Provider changed model')
     (d/arm).write_text(answer)
     usage = result.get('usage') or {}
     (d/(arm+'.usage')).write_text(json.dumps({
@@ -57,7 +61,6 @@ def run(job):
     return actual,arm,usage.get('prompt_tokens'),usage.get('completion_tokens')
 
 
-actual='muse-ember-1.1'
 results=[]
 with cf.ThreadPoolExecutor(max_workers=4) as pool:
     results.extend(pool.map(run,jobs))
