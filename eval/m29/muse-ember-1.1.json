@@ -1,0 +1,1302 @@
+{
+  "sympy__sympy-15345": {
+    "base": "9ef28fba5b4d6d0168237c9c005a550e6dc27d81",
+    "tests": 10,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 1731,
+        "output": 2799,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 1773,
+        "output": 2999,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "4a1259b5448e29f679db9aeaa2ab801f25105f163fb9eef06f9ad101b0289916"
+  },
+  "sympy__sympy-15017": {
+    "base": "6810dee426943c1a2fe85b5002dd0d4cf2246a05",
+    "tests": 16,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 7671,
+        "output": 1299,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 9703,
+        "output": 1096,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "44a0771763fe294bf4378c69ed5c71d2232757c1ed2be56b37b5edacac07cf14"
+  },
+  "sympy__sympy-14711": {
+    "base": "c6753448b5c34f95e250105d76709fe4d349ca1f",
+    "tests": 4,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 8784,
+        "output": 2778,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8869,
+        "output": 1689,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "3240a2bca6d47af4939f009b68f6a7883b51b85103064361219ba4801d25b9e2"
+  },
+  "sympy__sympy-13974": {
+    "base": "84c125972ad535b2dfb245f8d311d347b45e5b8a",
+    "tests": 7,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 4252,
+        "output": 2589,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 3999,
+        "output": 2190,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "a6d4dac84572c123ee765a31ce2f2b49a7adcda232b5d507efafdf33966dcb5c"
+  },
+  "sympy__sympy-13852": {
+    "base": "c935e1d106743efd5bf0705fbeedbd18fadff4dc",
+    "tests": 11,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 9362,
+        "output": 683,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 9575,
+        "output": 441,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "15a52a883d77cf9c89bbb5e82d622ad5611d4674c5888eb95334413ee6130b8f"
+  },
+  "sympy__sympy-13647": {
+    "base": "67e3c956083d0128a621f65ee86a7dacd4f9f19f",
+    "tests": 80,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "invalid"
+    },
+    "usage": {
+      "m1": {
+        "input": 4285,
+        "output": 354,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 4176,
+        "output": 24767,
+        "finish": "length",
+        "empty": true
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "20a86de5d37dba7df78ab50cf4ef13b1e34d2bca4875ce44e5924be539cbfe75"
+  },
+  "sympy__sympy-13615": {
+    "base": "50d8a102f0735da8e165a0369bbb994c7d0592a6",
+    "tests": 72,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 9595,
+        "output": 956,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 9574,
+        "output": 825,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "0c058bee4c4b908a91be1b62ea8432310b4aa99fbedff27013300f468b07d3b6"
+  },
+  "sympy__sympy-13551": {
+    "base": "9476425b9e34363c2d9ac38e9f04aa75ae54a775",
+    "tests": 19,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 9223,
+        "output": 6397,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 9769,
+        "output": 6383,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "d45cead95927894f2058866824e704ca14675c51accded57739ccf6df41707e1"
+  },
+  "sympy__sympy-13480": {
+    "base": "f57fe3f4b3f2cab225749e1b3b38ae1bf80b62f0",
+    "tests": 45,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 8728,
+        "output": 464,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8287,
+        "output": 205,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "b1d2bac92ce885f0c4390dbc7c0b9f48e75fc2ec8a03cb91a001a53c2e7064bf"
+  },
+  "sympy__sympy-13372": {
+    "base": "30379ea6e225e37833a764ac2da7b7fadf5fe374",
+    "tests": 46,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 3659,
+        "output": 1122,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 3844,
+        "output": 714,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "6f8761a88a30ae46a5aeed0c57f789fd5b3bac204c8ae32a31dda277dad22822"
+  },
+  "sympy__sympy-13031": {
+    "base": "2dfa7457f20ee187fbb09b5b6a1631da4458388c",
+    "tests": 11,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 5622,
+        "output": 10180,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 4868,
+        "output": 10535,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "a5c2521699f2bee7762e8efb18ffc0a536fa8ac0652c3cb3ffccda70a6b3ca23"
+  },
+  "sympy__sympy-12489": {
+    "base": "aa9780761ad8c3c0f68beeef3a0ce5caac9e100b",
+    "tests": 10,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 8379,
+        "output": 2067,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8310,
+        "output": 4127,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "ffeea2782dc3fcbe24a76a571df5c31e48f42583a3c551dd0fcd19b0a4a388e7"
+  },
+  "sympy__sympy-12481": {
+    "base": "c807dfe7569692cad24f02a08477b70c1679a4dd",
+    "tests": 9,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 10558,
+        "output": 3135,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8948,
+        "output": 1460,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "c06543225036dec36acfd7d2ecdc6fe988df11528dd06e5a79fa43ed8eb40e5f"
+  },
+  "sympy__sympy-12419": {
+    "base": "479939f8c65c8c2908bbedc959549a257a7c0b0b",
+    "tests": 27,
+    "same_context": true,
+    "outcomes": {
+      "m1": "invalid",
+      "m2": "invalid"
+    },
+    "usage": {
+      "m1": {
+        "input": 8232,
+        "output": 15229,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8232,
+        "output": 14699,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "8e59f6afe30cab4842bd0f2de389536f44965b84576a7a4b9f8f07311e17ea70"
+  },
+  "sympy__sympy-12096": {
+    "base": "d7c3045115693e887bcd03599b7ca4650ac5f2cb",
+    "tests": 45,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 3720,
+        "output": 1953,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 3785,
+        "output": 1655,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "acd0bc385595fac55cbf6c7c97c2c6583f6b6764702ca81729d00b7fa7ae8148"
+  },
+  "django__django-15930": {
+    "base": "63884829acd207404f2a5c3cc1d6b4cd0a822b70",
+    "tests": 89,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 7354,
+        "output": 6527,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7301,
+        "output": 4700,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "e5eb6cc23b2d54242da2f6a2aa4d857f60f61e2ffdf0e13c60905fb715b72d93"
+  },
+  "django__django-15916": {
+    "base": "88e67a54b7ed0210c11523a337b498aadb2f5187",
+    "tests": 152,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 7645,
+        "output": 1969,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7573,
+        "output": 3277,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "dc8b75d8b12aeaa13950ed049d46f9c92a67a55e6c754b7adb793f5d0f717d46"
+  },
+  "django__django-15863": {
+    "base": "37c5b8c07be104fd5288cd87f101e48cb7a40298",
+    "tests": 10,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 6979,
+        "output": 5614,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 4164,
+        "output": 1076,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "90be50c83bc16d2e8bb93805a56dacb2866c6db0b8bc791830ee3d04e271fef1"
+  },
+  "django__django-15851": {
+    "base": "b4817d20b9e55df30be0b1b2ca8c8bb6d61aab07",
+    "tests": 10,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 1997,
+        "output": 587,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 861,
+        "output": 2115,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "ff315d91692d382741d78cca5c4b957b0885c2806b4903b4ce934c3137c40d2f"
+  },
+  "django__django-15814": {
+    "base": "5eb6a2b33d70b9889e1cafa12594ad6f80773d3a",
+    "tests": 30,
+    "same_context": true,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 2519,
+        "output": 3408,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 2519,
+        "output": 1958,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "cdecb3b21c5f1a0eb9b175465652a226cd45048e1108714080d47753ac542e6f"
+  },
+  "django__django-15732": {
+    "base": "ce69e34bd646558bb44ea92cecfd98b345a0b3e0",
+    "tests": 132,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 7050,
+        "output": 2238,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6878,
+        "output": 4493,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "1c58118af13cb53bed5fee35c35a1997dc2dc5fce386a67ce8d4966cf69811a6"
+  },
+  "django__django-15731": {
+    "base": "93cedc82f29076c824d476354527af1150888e4f",
+    "tests": 61,
+    "same_context": true,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 4796,
+        "output": 1663,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 4796,
+        "output": 2830,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "847a783202b6355dd0325d99489020593d6b7758073b12a7cc8117bf315e699c"
+  },
+  "django__django-15695": {
+    "base": "647480166bfe7532e8c471fef0146e3a17e6c0c9",
+    "tests": 130,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 7298,
+        "output": 9287,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7386,
+        "output": 5805,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "eccef0f2a2e94f1760a0d03909b7c6fa34272dea29a8fd7671a96a6341a97faf"
+  },
+  "django__django-15572": {
+    "base": "0b31e024873681e187b574fe1c4afe5e48aeeecf",
+    "tests": 11,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 7897,
+        "output": 2834,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 5474,
+        "output": 7161,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "ec6ec9e7caafc799b961c6488ee908f3f0130623353ff4b4936ff347827daec1"
+  },
+  "django__django-15554": {
+    "base": "59ab3fd0e9e606d7f0f7ca26609c06ee679ece97",
+    "tests": 43,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 7230,
+        "output": 5468,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7089,
+        "output": 938,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "85ec3f017338c023ca095715cd2e3aaceabd65feb6a127e69d3fafdca5bbe36c"
+  },
+  "django__django-15503": {
+    "base": "859a87d873ce7152af73ab851653b4e1c3ffea4c",
+    "tests": 88,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 8288,
+        "output": 12497,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8276,
+        "output": 10023,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "92287e6e5f694d9ca94788b01d72809e6bf4d52465ffdf5e504a128b1fa9734c"
+  },
+  "django__django-15499": {
+    "base": "d90e34c61b27fba2527834806639eebbcfab9631",
+    "tests": 36,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 5337,
+        "output": 542,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 3457,
+        "output": 421,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "43afbc31c9c7f211f470c4255da236fd8b1f7b3a898ec241faf053901fbb819f"
+  },
+  "django__django-15467": {
+    "base": "e0442a628eb480eac6a7888aed5a86f83499e299",
+    "tests": 77,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 2377,
+        "output": 1170,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 2469,
+        "output": 1327,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "05c4a693fb8aaf9ccddb9a8ac193e5a05f5404de53698962015d1137aacaed08"
+  },
+  "django__django-15382": {
+    "base": "770d3e6a4ce8e0a91a9e27156036c1985e74d4a3",
+    "tests": 165,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 7805,
+        "output": 11504,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7747,
+        "output": 10694,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "33a91cacd06e398ce0acd342fccd870d01f83f638a12feca550329205250ca39"
+  },
+  "django__django-15380": {
+    "base": "71e7c8e73712419626f1c2b6ec036e8559a2d667",
+    "tests": 141,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 6901,
+        "output": 464,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6964,
+        "output": 287,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "815db1219457d24cc0b572ffd03721ecb2fdda505673adc245415b51208953c6"
+  },
+  "django__django-15375": {
+    "base": "beb7ddbcee03270e833b2f74927ccfc8027aa693",
+    "tests": 96,
+    "same_context": true,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 1815,
+        "output": 10590,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 1815,
+        "output": 9903,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "27590a576c4e364a0cdd00d699aa062a77e6a2d53f63b537a5609b2dfe0552a8"
+  },
+  "django__django-15368": {
+    "base": "e972620ada4f9ed7bc57f28e133e85c85b0a7b20",
+    "tests": 30,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 7479,
+        "output": 2176,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7421,
+        "output": 3658,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "5c5dab2aec5b83155acb0876cc1bc552223e31271d479dc179f051aadc4fdf3e"
+  },
+  "django__django-15315": {
+    "base": "652c68ffeebd510a6f59e1b56b3e007d07683ad8",
+    "tests": 34,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 7600,
+        "output": 1880,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 3915,
+        "output": 3420,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "c58c69602baa9aba9f30c60dbe8b66cfd7895de23c9e712eb5388a72cd636ed7"
+  },
+  "django__django-15280": {
+    "base": "973fa566521037ac140dcece73fceae50ee522f1",
+    "tests": 86,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 7927,
+        "output": 7065,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7863,
+        "output": 8552,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "dfb9200738656c52b5de569e6597ee9bd540824c02e51a9a88bfa9adc0a85971"
+  },
+  "django__django-15278": {
+    "base": "0ab58c120939093fea90822f376e1866fc714d1f",
+    "tests": 173,
+    "same_context": true,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 1251,
+        "output": 7382,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 1251,
+        "output": 4414,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "c3b07a207baa5c4bbf2affa7abc1bc5e46c029c3d074064d3ccc26a167e086cd"
+  },
+  "django__django-15277": {
+    "base": "30613d6a748fce18919ff8b0da166d9fda2ed9bc",
+    "tests": 163,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 8045,
+        "output": 484,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 5378,
+        "output": 313,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "27fcf3fd7fbf2db3c9cc22772e00d991d2afa436358d4841b243e197bb2be0d1"
+  },
+  "django__django-15104": {
+    "base": "a7e7043c8746933dafce652507d3b821801cdc7d",
+    "tests": 139,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 7842,
+        "output": 505,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7701,
+        "output": 178,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "3390346d4b10b3271b677a16f7417c13b423d338d3dc1da494afd58392b8915d"
+  },
+  "django__django-15098": {
+    "base": "2c7846d992ca512d36a73f518205015c88ed088c",
+    "tests": 91,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 7876,
+        "output": 8578,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 4071,
+        "output": 10344,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "52b1f675566b16605d9ad1e9891f60b791891dd1a4640aec3da1d5907372f1e6"
+  },
+  "django__django-14999": {
+    "base": "a754b82dac511475b6276039471ccd17cc64aeb8",
+    "tests": 120,
+    "same_context": false,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 7042,
+        "output": 1669,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6113,
+        "output": 4646,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "0e4628f66d05f2a437832116c6596c372fd6ba04607732a8d71a372d8a5ec910"
+  },
+  "django__django-14915": {
+    "base": "903aaa35e5ceaa33bfc9b19b7f6da65ce5a91dd4",
+    "tests": 24,
+    "same_context": true,
+    "outcomes": {
+      "m1": "invalid",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 3075,
+        "output": 255,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 3075,
+        "output": 1306,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "d0d398ea0b4a425671a6e7cc6e0a51cf2d99e4f3c107f203d545116867871233"
+  },
+  "django__django-14792": {
+    "base": "d89f976bddb49fb168334960acc8979c3de991fa",
+    "tests": 25,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 8867,
+        "output": 4824,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8809,
+        "output": 3656,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "b37b328a5fe72c8b204ed345cdf197d9e46184a283106d89e628236197510529"
+  },
+  "django__django-14787": {
+    "base": "004b4620f6f4ad87261e149898940f2dcd5757ef",
+    "tests": 21,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 3808,
+        "output": 3574,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 4335,
+        "output": 3853,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "ecd0319403ec66986d2c7bf3954d0666651ab9a4c9f2caf53fcdc2e9431b77f8"
+  },
+  "django__django-14771": {
+    "base": "4884a87e022056eda10534c13d74e49b8cdda632",
+    "tests": 81,
+    "same_context": true,
+    "outcomes": {
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 7092,
+        "output": 1953,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7092,
+        "output": 1492,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "ebe3597e0c8b027116021d1eba4ecf4df1f5b33802d87299767c298cf402d8ee"
+  },
+  "django__django-14765": {
+    "base": "4e8121e8e42a24acc3565851c9ef50ca8322b15c",
+    "tests": 65,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 2026,
+        "output": 877,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 2141,
+        "output": 578,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "bba9a0ef8a0e1fd6062cc3599c1e6a57ec0372a63db65498005763eeedae245a"
+  },
+  "django__django-14752": {
+    "base": "b64db05b9cedd96905d637a2d824cbbf428e40e7",
+    "tests": 19,
+    "same_context": true,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 919,
+        "output": 746,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 919,
+        "output": 1098,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "c35de5ef055a3a625bfa523bc452975396b1391bb38b784cc660404ba655388f"
+  },
+  "django__django-14725": {
+    "base": "0af9a5fc7d765aa05ea784e2c3237675f3bb4b49",
+    "tests": 67,
+    "same_context": true,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "m1": {
+        "input": 7062,
+        "output": 5192,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7062,
+        "output": 8131,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "0b63b3b9d056420cf21cac78b3beda9c9d575560a3854f34fa0fd257c033e50d"
+  },
+  "django__django-14580": {
+    "base": "36fa071d6ebd18a61c4d7f1b5c9d17106134bd44",
+    "tests": 50,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 6926,
+        "output": 5846,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6920,
+        "output": 6536,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "9abb527a3a0628481d510a1cb262855cf3ee33ffcc03bc553c2e7c69c1b9defd"
+  },
+  "django__django-14559": {
+    "base": "d79be3ed39b76d3e34431873eec16f6dd354ab17",
+    "tests": 26,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 7559,
+        "output": 1783,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7505,
+        "output": 2176,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "314513c0f99e0d25bfb0db7f2861a3580167fc0e3017997bbea5402b49d4a326"
+  },
+  "django__django-14534": {
+    "base": "910ecd1b8df7678f45c3d507dde6bcb1faafa243",
+    "tests": 121,
+    "same_context": false,
+    "outcomes": {
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "m1": {
+        "input": 808,
+        "output": 1881,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 858,
+        "output": 1408,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "91f5175ad420edf053fe5d8a438e7d74846e4baa1172584caa91f53c31023aba"
+  },
+  "django__django-14500": {
+    "base": "8c3bd0b708b488a1f6e8bd8cc6b96569904605be",
+    "tests": 22,
+    "same_context": false,
+    "outcomes": {
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "m1": {
+        "input": 2174,
+        "output": 878,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 1906,
+        "output": 1161,
+        "finish": "stop",
+        "empty": false
+      }
+    },
+    "model": "muse-ember-1.1",
+    "commit": "5c560e15d4376ab97fc25909f6e0aeb28795e828",
+    "digest": "0857811a353dacd6923a36942bacffd5242f64785d7ed40326a7839b7ee0fc92"
+  }
+}
