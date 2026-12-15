@@ -1,5 +1,6 @@
 """M2.8 paired repair evaluation. Never run proposed edits on the host."""
 import concurrent.futures as cf
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,11 +12,12 @@ import time
 import urllib.request
 
 ROOT = Path('/tmp/paired')
-ARMS = ['none', 'm1', 'm2']
+NEW = os.environ.get('EVAL_M29') == '1'
+ARMS = ['m1', 'm2'] if NEW else ['none', 'm1', 'm2']
 
 
 PROJECT = os.environ['PROJECT']
-TARGET = 25
+TARGET = (35 if PROJECT == 'django' else 15) if NEW else 25
 PILOT = {24661,24562,24539,24443,24213,24066,23950,23824,23534,23262,22914,22714}
 
 
@@ -164,6 +166,16 @@ if __name__ == '__main__':
         if sys.argv[1]=='prepare':
             ROOT.mkdir()
             rows=get_tasks()
+            if NEW:
+                previous = json.loads(Path(__file__).with_name('results.json').read_text())
+                bases = {record['base'] for record in previous.values()}
+                selected = []
+                for row in rows:
+                    if row['instance_id'] in previous or row['base_commit'] in bases:
+                        continue
+                    bases.add(row['base_commit'])
+                    selected.append(row)
+                rows = selected
             print('eligible',len(rows),flush=True)
             valid=[]
             for i in range(0,len(rows),5):
@@ -186,9 +198,15 @@ if __name__ == '__main__':
                              'outcomes':dict(zip(ARMS,outcomes)),
                              'usage':{a:json.loads((ROOT/name/(a+'.usage')).read_text()) for a in ARMS}}
                       for name,*outcomes in rows}
+            if NEW:
+                for name, record in report.items():
+                    record['model'] = os.environ['MODEL']
+                    record['commit'] = os.environ['GITHUB_SHA']
+                    record['digest'] = hashlib.sha256((ROOT/name/'packs').read_bytes()).hexdigest()
             Path('results.json').write_text(json.dumps(report,indent=2))
             with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-                print(f'### {PROJECT} paired repairs\n\nTask | Issue only | M1 | M2\n---|---|---|---',file=f)
+                print(f'### {PROJECT} paired repairs\n\nTask | ' + ' | '.join(ARMS), file=f)
+                print('|'.join(['---'] * (len(ARMS)+1)), file=f)
                 for row in rows:
                     print(' | '.join(row),file=f)
-                print('Passed | '+' | '.join(str(sum(r[i]=='pass' for r in rows)) for i in (1,2,3)),file=f)
+                print('Passed | '+' | '.join(str(sum(r[i]=='pass' for r in rows)) for i in range(1,len(ARMS)+1)),file=f)
