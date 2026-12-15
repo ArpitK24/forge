@@ -1,0 +1,67 @@
+name: M2.9 model cross-check
+on:
+  workflow_dispatch:
+  push:
+    branches: [eval/m2-9-context]
+    paths: ['.github/workflows/m29-check.yml']
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [django, sympy]
+        model: [nemotron-3.5-lightning-free]
+    env:
+      EVAL_M29: '1'
+      MODEL: ${{ matrix.model }}
+      PROJECT: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.12'
+      - name: Test retrieval and fallback
+        run: go test -count=1 ./internal/ctxengine/retrieve ./internal/ctxengine/engine
+      - name: Test scoring
+        run: python3 -m unittest discover -s eval/m28
+      - name: Validate controls and build clean packs
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, hashlib, os
+          p = Path('eval/m28/check.py')
+          data = json.loads(Path('eval/m29/muse-ember-1.1.json').read_text())
+          selected = sorted((k for k in data if k.startswith(os.environ['PROJECT']+'__')),
+                            key=lambda k: hashlib.sha256(k.encode()).hexdigest())[:5]
+          print('Selected', selected)
+          Path('/tmp/selected.json').write_text(json.dumps(selected))
+          p.write_text(p.read_text().replace('rows = selected', 'rows = [r for r in selected if r["instance_id"] in '+repr(selected)+']').replace('35 if PROJECT == \'django\' else 15', '5'))
+          PY
+          bash eval/m28/prepare.sh
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          root=pathlib.Path('/tmp/paired')
+          data=json.loads(pathlib.Path('eval/m29/muse-ember-1.1.json').read_text())
+          ids=json.loads((root/'ids').read_text())
+          assert len(ids)==5 and sorted(ids)==sorted(json.loads(pathlib.Path('/tmp/selected.json').read_text()))
+          assert all(hashlib.sha256((root/k/'packs').read_bytes()).hexdigest()==data[k]['digest'] for k in ids)
+          PY
+      - name: Compare paired model completions
+        env:
+          FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
+        run: |
+          sed -e 's/range(5)/range(2)/' -e 's/attempt==4/attempt==1/' -e 's/timeout=350/timeout=210/' eval/m28/run.py > /tmp/cross.py
+          python3 /tmp/cross.py
+      - name: Score patches without model credentials
+        run: python3 eval/m28/check.py score
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m29-${{ matrix.model }}-${{ matrix.project }}
+          path: results.json
+          if-no-files-found: error
