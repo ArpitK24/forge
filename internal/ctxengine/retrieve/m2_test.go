@@ -232,7 +232,7 @@ func TestM2ChannelsShareOneBody(t *testing.T) {
 	}
 	dup := tr.Hits[0]
 	dup.Score = 0
-	result := hybrid(tr, []index.Hit{dup}, nil, 200, func(string) (string, bool) { return "package a\nfunc Match(){}", true }, nil)
+	result := hybrid(tr, []index.Hit{dup}, nil, 200, packSource{read: func(string) (string, bool) { return "package a\nfunc Match(){}", true }}, nil, intent{})
 	if strings.Count(result.Pack.Text, "func Match()") != 1 || len(result.Symbols) != 1 {
 		t.Fatalf("duplicate evidence: %+v", result)
 	}
