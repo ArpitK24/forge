@@ -2,15 +2,15 @@ name: M2 release evidence
 
 on:
   workflow_dispatch:
-  pull_request:
-    types: [opened, synchronize]
+  push:
+    branches: [eval/m2-9-context]
+    paths: ['.github/workflows/m2-release.yml']
 
 permissions:
   contents: read
 
 jobs:
   quality:
-    if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'feat/m2-7-ranking' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -74,7 +74,6 @@ jobs:
           test -n "$F3" && test "$F3" = "$F4" || exit 1
 
   runtime:
-    if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'feat/m2-7-ranking' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
