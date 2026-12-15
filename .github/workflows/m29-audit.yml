@@ -1,8 +1,6 @@
 name: M2.9 pack audit
 on:
-  push:
-    branches: [eval/m2-9-context]
-    paths: ['.github/workflows/m29-audit.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
