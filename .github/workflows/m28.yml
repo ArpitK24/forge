@@ -1,0 +1,38 @@
+name: M2.8 paired repairs
+on:
+  workflow_dispatch:
+  push:
+    branches: [eval/m2-8-paired-repairs]
+    paths: ['.github/workflows/m28.yml']
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [django, sympy]
+    env:
+      PROJECT: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.12'
+      - name: Validate controls and build clean packs
+        run: bash eval/m28/prepare.sh
+      - name: Compare Muse Ember completions
+        env:
+          FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
+        run: python3 eval/m28/run.py
+      - name: Score patches without model credentials
+        run: python3 eval/m28/check.py score
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m28-${{ matrix.project }}
+          path: results.json
+          if-no-files-found: error
