@@ -37,3 +37,6 @@ jobs:
         env:
           FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
         run: python3 eval/pilot/run.py
+      - name: Score in isolated containers
+        if: hashFiles('eval/pilot/run.py') != ''
+        run: python3 eval/pilot/check.py score
