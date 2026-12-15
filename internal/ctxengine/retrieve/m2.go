@@ -6,6 +6,7 @@ import (
 	"errors"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/ArpitK24/forge/internal/ctxengine/index"
 	"github.com/ArpitK24/forge/internal/ctxengine/symbols"
@@ -213,7 +214,7 @@ func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, 
 	if stats != nil {
 		bodies = make(map[string]bool)
 	}
-	result.Pack = packHybrid(hits, perChunk, result.Files, budget, read, bodies)
+	result.Pack = packHybrid(hits, perChunk, result.Files, budget, read, bodies, weights, prompt)
 	if stats != nil {
 		for _, d := range tr.Related {
 			if !bodies[d.ID] {
@@ -231,7 +232,7 @@ func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, 
 
 // Reserve the first two body opportunities for a strong lexical hit and
 // a graph-only discovery. Ranking remains independent of packing order.
-func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budget int, read packSource, bodies map[string]bool) Pack {
+func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budget int, read packSource, bodies map[string]bool, weights map[string]float64, prompt intent) Pack {
 	if len(hits) == 0 || budget <= 0 {
 		return Pack{}
 	}
@@ -283,25 +284,48 @@ func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budg
 			chosen = append(chosen, p)
 		}
 	}
-	// Attempt one excerpt per file before taking more from the same file.
-	var first, more []index.Hit
-	seen := map[string]bool{}
-	for _, h := range ordered {
-		if !selected[h.Path] {
-			continue
-		}
-		reserved := len(related) > 0 && h.ChunkID == related[0].ChunkID
-		if seen[h.Path] && !reserved {
-			more = append(more, h)
-		} else {
-			first = append(first, h)
-			seen[h.Path] = true
-		}
-	}
-	ordered = append(first, more...)
+	// Keep the two reservations first. A strong match in the leading file
+	// should not lose its body merely because other files have no excerpt yet.
+	ordered = prioritizeBodies(ordered, chosen, scores, weights, prompt, related)
 	m.Opts.PackMinScore = 0
 
 	return m.pack(ordered, nil, chosen, budget, read, bodies)
+}
+
+// prioritizeBodies changes excerpt selection only. Preserve ranked files,
+// symbol scores and the existing byte and individual body limits.
+func prioritizeBodies(hits []index.Hit, files []string, scores map[int64]signals, weights map[string]float64, prompt intent, related []index.Hit) []index.Hit {
+	rank := make(map[string]int, len(files))
+	for i, p := range files {
+		rank[p] = i
+	}
+	var reserved, direct, first, more []index.Hit
+	seen := map[string]bool{}
+	for i, h := range hits {
+		pos, ok := rank[h.Path]
+		if !ok {
+			continue
+		}
+		v := scores[h.ChunkID]
+		name := h.Name
+		if j := strings.LastIndexByte(name, '.'); j >= 0 {
+			name = name[j+1:]
+		}
+		named := name != "" && prompt.words[strings.ToLower(name)]
+		support := weights[h.Path] > 0 && weights[h.Path] < 1
+		switch {
+		case i == 0 || (len(related) > 0 && h.ChunkID == related[0].ChunkID):
+			reserved = append(reserved, h)
+		case named || (pos == 0 && !support && v.lex >= DefaultM1Options.PackMinScore):
+			direct = append(direct, h)
+		case !seen[h.Path]:
+			first = append(first, h)
+		case !support:
+			more = append(more, h)
+		}
+		seen[h.Path] = true
+	}
+	return slices.Concat(reserved, direct, first, more)
 }
 
 // Headers and classes already elide child spans in index.Chunks.
