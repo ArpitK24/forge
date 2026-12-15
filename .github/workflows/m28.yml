@@ -1,9 +1,6 @@
 name: M2.8 paired repairs
 on:
   workflow_dispatch:
-  push:
-    branches: [eval/m2-8-paired-repairs]
-    paths: ['.github/workflows/m28.yml']
 permissions:
   contents: read
 jobs:
@@ -13,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [sympy]
+        project: [django, sympy]
     env:
       PROJECT: ${{ matrix.project }}
     steps:
@@ -23,6 +20,8 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: '1.26.12'
+      - name: Test scoring
+        run: python3 -m unittest discover -s eval/m28
       - name: Validate controls and build clean packs
         run: bash eval/m28/prepare.sh
       - name: Compare Muse Ember completions
