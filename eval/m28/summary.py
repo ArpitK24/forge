@@ -9,7 +9,7 @@ from pathlib import Path
 
 def summarize(name, rows):
     print(name, len(rows))
-    for arm in ["none", "m1", "m2"]:
+    for arm in rows[0]["outcomes"]:
         counts = Counter(r["outcomes"][arm] for r in rows)
         usage = [r["usage"][arm] for r in rows]
         means = [round(statistics.mean(u[key] for u in usage), 1)
@@ -38,10 +38,20 @@ if __name__ == "__main__":
         if merged.keys() & data.keys():
             raise SystemExit("duplicate task")
         merged.update(data)
+    models = {r.get("model") for r in merged.values()}
+    if not merged or len(models) != 1:
+        raise SystemExit("expected one model per comparison")
+    new = None not in models
+    if new:
+        previous = json.loads(Path(__file__).with_name("results.json").read_text())
+        if merged.keys() & previous.keys() or ({r["base"] for r in merged.values()}
+                                              & {r["base"] for r in previous.values()}):
+            raise SystemExit("M2.8 overlap")
     for project in ("django", "sympy"):
         rows = [v for k, v in merged.items() if k.startswith(project+"__"+project+"-")]
-        if len(rows) != 25:
-            raise SystemExit("expected 25 tasks per project")
+        target = (35 if project == "django" else 15) if new else 25
+        if len(rows) != target:
+            raise SystemExit(f"expected {target} {project} tasks")
         summarize(project, rows)
     if len(merged) != 50:
         raise SystemExit("unexpected tasks")
