@@ -7,7 +7,6 @@ import re
 import subprocess as sp
 import sys
 import shutil
-import hashlib
 import time
 import urllib.request
 
@@ -37,6 +36,8 @@ def test(repo, path):
             '-v', f'{repo}:/code:ro', '-w', '/code', 'pilot-python',
             'timeout', '65', 'python', '-m', 'pytest', '-q', '-p', 'no:cacheprovider',
             '--disable-warnings', '--tb=no', path]
+    if PROJECT == 'sympy' and int(repo.parent.name.split('-')[-1]) < 19000:
+        args[args.index('pilot-python')] = 'legacy-sympy'
     if PROJECT == 'django':
         label = path.removeprefix('tests/').removesuffix('.py').replace('/', '.')
         args = args[:args.index('python')] + [
@@ -70,7 +71,7 @@ def prepare(r):
         rc, out = test(repo, path)
         failed = ('FAILED (failures=' in out or 'FAILED (errors=' in out) if PROJECT == 'django' else ' failed' in out
         if rc != 1 or not failed or 'ERROR collecting' in out:
-            print('control rejected', name, rc, hashlib.sha256(out.encode()).hexdigest()[:12], flush=True)
+            print('control rejected', name, rc, re.findall(r'[A-Za-z]+Error',out)[-3:], flush=True)
             return
         src = repo / r['source']
         original = src.read_bytes()
