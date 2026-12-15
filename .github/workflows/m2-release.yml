@@ -2,9 +2,6 @@ name: M2 release evidence
 
 on:
   workflow_dispatch:
-  push:
-    branches: [eval/m2-9-context]
-    paths: ['.github/workflows/m2-release.yml']
 
 permissions:
   contents: read
