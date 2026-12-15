@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: '1.26.12'
+      - run: go test -count=1 ./internal/ctxengine/retrieve ./internal/ctxengine/engine
       - run: |
           go build -o /tmp/pack ./eval/m28
           git clone --quiet --bare --single-branch --no-tags "https://github.com/$PROJECT/$PROJECT.git" /tmp/public.git
