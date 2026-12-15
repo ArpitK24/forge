@@ -1,0 +1,1502 @@
+{
+  "django__django-17087": {
+    "base": "4a72da71001f154ea60906a2f74898d32b7322a7",
+    "tests": 54,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 370,
+        "output": 2499,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 7460,
+        "output": 2531,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6287,
+        "output": 3750,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-17084": {
+    "base": "f8c43aca467b7b0c4bb0a7fa41362f90b610b8df",
+    "tests": 108,
+    "same_context": false,
+    "outcomes": {
+      "none": "pass",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 279,
+        "output": 8135,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 7672,
+        "output": 3139,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7629,
+        "output": 6734,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-17029": {
+    "base": "953f29f700a60fc09b08b2c2270c12c447490c6a",
+    "tests": 44,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 337,
+        "output": 1067,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 2736,
+        "output": 201,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 3194,
+        "output": 173,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16950": {
+    "base": "f64fd47a7627ed6ffe2df2a32ded6ee528a784eb",
+    "tests": 7,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 468,
+        "output": 19648,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 7300,
+        "output": 18670,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7237,
+        "output": 2731,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16901": {
+    "base": "ee36e101e8f8c0acde4bb148b738ab7034e902a0",
+    "tests": 7,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 399,
+        "output": 6762,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 8087,
+        "output": 4021,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8067,
+        "output": 7945,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16899": {
+    "base": "d3d173425fc0a1107836da5b4567f1c88253191b",
+    "tests": 56,
+    "same_context": true,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 273,
+        "output": 6142,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 2312,
+        "output": 4271,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 2312,
+        "output": 3884,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16819": {
+    "base": "0b0998dc151feb77068e2387c34cc50ef6b356ae",
+    "tests": 39,
+    "same_context": true,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 128,
+        "output": 8452,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 6108,
+        "output": 3344,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6108,
+        "output": 3853,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16662": {
+    "base": "0eb3e9bd754e4c9fac8b616b705178727fc8031e",
+    "tests": 52,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 246,
+        "output": 2631,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 852,
+        "output": 1693,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 938,
+        "output": 2954,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16661": {
+    "base": "d687febce5868545f99974d2499a91f81a32fef5",
+    "tests": 37,
+    "same_context": true,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 395,
+        "output": 14652,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 1025,
+        "output": 11538,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 1025,
+        "output": 10010,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16642": {
+    "base": "fbe850106b2e4b85f838219cb9e1df95fba6c164",
+    "tests": 22,
+    "same_context": false,
+    "outcomes": {
+      "none": "invalid",
+      "m1": "unapplied",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 171,
+        "output": 12726,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 3748,
+        "output": 6638,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 4978,
+        "output": 3719,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16612": {
+    "base": "55bcbd8d172b689811fae17cde2f09218dd74e9c",
+    "tests": 364,
+    "same_context": false,
+    "outcomes": {
+      "none": "pass",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 301,
+        "output": 1297,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 1415,
+        "output": 1082,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 1415,
+        "output": 1321,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16595": {
+    "base": "f9fe062de5fc0896d6bbbf3f260b5c44473b3c77",
+    "tests": 38,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 471,
+        "output": 4542,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 6798,
+        "output": 868,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6289,
+        "output": 606,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16569": {
+    "base": "278881e37619278789942513916acafaa88d26f3",
+    "tests": 157,
+    "same_context": true,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 518,
+        "output": 314,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 7029,
+        "output": 1520,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7029,
+        "output": 480,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16527": {
+    "base": "bd366ca2aeffa869b7dbc0b0aa01caea75e6dc31",
+    "tests": 7,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 229,
+        "output": 3623,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 672,
+        "output": 669,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 707,
+        "output": 317,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16485": {
+    "base": "39f83765e12b0e5d260b7939fc3fe281d879b279",
+    "tests": 10,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 168,
+        "output": 12718,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 2657,
+        "output": 1497,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 3267,
+        "output": 1656,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16429": {
+    "base": "6c86495bcee22eac19d7fb040b2988b830707cbd",
+    "tests": 34,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 364,
+        "output": 5310,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 8415,
+        "output": 5250,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8578,
+        "output": 185,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16333": {
+    "base": "60a7bd89860e504c0c33b02c78edcac87f6d1b5a",
+    "tests": 88,
+    "same_context": false,
+    "outcomes": {
+      "none": "pass",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 237,
+        "output": 742,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 6530,
+        "output": 314,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7280,
+        "output": 276,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16139": {
+    "base": "d559cb02da30f74debbb1fc3a46de0df134d2d80",
+    "tests": 87,
+    "same_context": true,
+    "outcomes": {
+      "none": "pass",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 454,
+        "output": 507,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 648,
+        "output": 470,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 648,
+        "output": 942,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16136": {
+    "base": "19e6efa50b603af325e7f62058364f278596758f",
+    "tests": 9,
+    "same_context": false,
+    "outcomes": {
+      "none": "fail",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 674,
+        "output": 8952,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 2514,
+        "output": 4018,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 2751,
+        "output": 10125,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16116": {
+    "base": "5d36a8266c7d5d1994d7a7eeb4016f80d9cb0401",
+    "tests": 140,
+    "same_context": false,
+    "outcomes": {
+      "none": "pass",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 267,
+        "output": 2018,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 7198,
+        "output": 1167,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7185,
+        "output": 2684,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16100": {
+    "base": "c6350d594c359151ee17b0c4f354bb44f28ff69e",
+    "tests": 71,
+    "same_context": true,
+    "outcomes": {
+      "none": "fail",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 157,
+        "output": 2473,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 6010,
+        "output": 1039,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6010,
+        "output": 1882,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-16082": {
+    "base": "bf47c719719d0e190a99fa2e7f959d5bbb7caf8a",
+    "tests": 175,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 160,
+        "output": 2948,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 6974,
+        "output": 717,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6784,
+        "output": 875,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-15987": {
+    "base": "7e6b537f5b92be152779fc492bb908d27fe7c52a",
+    "tests": 58,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 138,
+        "output": 6127,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 1609,
+        "output": 597,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 1694,
+        "output": 785,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-15973": {
+    "base": "2480554dc4ada4ecf3f6a08e318735a2e50783f3",
+    "tests": 165,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 1594,
+        "output": 7575,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 7947,
+        "output": 6721,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7908,
+        "output": 9933,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "django__django-15957": {
+    "base": "f387d024fc75569d2a4a338bfda76cc2f328f627",
+    "tests": 93,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 285,
+        "output": 7199,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 7395,
+        "output": 6683,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7336,
+        "output": 7746,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-22456": {
+    "base": "a3475b3f9ac662cd425157dd3bdb93ad7111c090",
+    "tests": 31,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 176,
+        "output": 6362,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 8871,
+        "output": 1202,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7986,
+        "output": 2053,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-21930": {
+    "base": "de446c6d85f633271dfec1452f6f28ea783e293f",
+    "tests": 53,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "fail",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 282,
+        "output": 4951,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 10453,
+        "output": 4772,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6009,
+        "output": 3111,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-21847": {
+    "base": "d9b18c518d64d0ebe8e35a98c2fb519938b9b151",
+    "tests": 11,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "fail",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 393,
+        "output": 14552,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 1963,
+        "output": 538,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 2006,
+        "output": 1384,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-21612": {
+    "base": "b4777fdcef467b7132c055f8ac2c9a5059e6a145",
+    "tests": 100,
+    "same_context": false,
+    "outcomes": {
+      "none": "invalid",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 345,
+        "output": 2366,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 4106,
+        "output": 3484,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6130,
+        "output": 8192,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-21596": {
+    "base": "110997fe18b9f7d5ba7d22f624d156a29bf40759",
+    "tests": 48,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 352,
+        "output": 16653,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 9388,
+        "output": 13765,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 10030,
+        "output": 19117,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-21379": {
+    "base": "624217179aaf8d094e6ff75b7493ad1ee47599b0",
+    "tests": 93,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 562,
+        "output": 23518,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 9446,
+        "output": 18527,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 9432,
+        "output": 18308,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-20801": {
+    "base": "e11d3fed782146eebbffdc9ced0364b223b84b6c",
+    "tests": 98,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 272,
+        "output": 12746,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 4844,
+        "output": 11710,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6968,
+        "output": 5268,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-20428": {
+    "base": "c0e85160406f9bf2bcaa2992138587668a1cd0bc",
+    "tests": 156,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 1306,
+        "output": 4480,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 9802,
+        "output": 2591,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 10919,
+        "output": 1734,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-20154": {
+    "base": "bdb49c4abfb35554a3c8ce761696ffff3bb837fe",
+    "tests": 43,
+    "same_context": false,
+    "outcomes": {
+      "none": "fail",
+      "m1": "pass",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 218,
+        "output": 1634,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 9791,
+        "output": 1787,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 9070,
+        "output": 2289,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-19954": {
+    "base": "6f54459aa0248bf1467ad12ee6333d8bc924a642",
+    "tests": 59,
+    "same_context": true,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 398,
+        "output": 3469,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 7240,
+        "output": 865,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 7240,
+        "output": 690,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-19495": {
+    "base": "25fbcce5b1a4c7e3956e6062930f4a44ce95a632",
+    "tests": 9,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 677,
+        "output": 20586,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 6416,
+        "output": 16494,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6545,
+        "output": 14253,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-19040": {
+    "base": "b9179e80d2daa1bb6cba1ffe35ca9e6612e115c9",
+    "tests": 150,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 479,
+        "output": 11527,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 685,
+        "output": 11591,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 827,
+        "output": 17112,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-18698": {
+    "base": "3dff1b98a78f28c953ae2140b69356b8391e399c",
+    "tests": 149,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 315,
+        "output": 9658,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 9487,
+        "output": 5961,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8154,
+        "output": 18847,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-18211": {
+    "base": "b4f1aa3540fe68d078d76e78ba59d022dd6df39f",
+    "tests": 56,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 287,
+        "output": 6382,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 9536,
+        "output": 2810,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 9746,
+        "output": 4338,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-18189": {
+    "base": "1923822ddf8265199dbd9ef9ce09641d3fd042b9",
+    "tests": 44,
+    "same_context": false,
+    "outcomes": {
+      "none": "invalid",
+      "m1": "fail",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 408,
+        "output": 18784,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 5759,
+        "output": 8487,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 6801,
+        "output": 15530,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-17655": {
+    "base": "f5e965947af2410ded92cfad987aaf45262ea434",
+    "tests": 12,
+    "same_context": false,
+    "outcomes": {
+      "none": "fail",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 579,
+        "output": 5099,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 2089,
+        "output": 2136,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 2896,
+        "output": 7113,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-16886": {
+    "base": "c50643a49811e9fe2f4851adff4313ad46f7325e",
+    "tests": 44,
+    "same_context": false,
+    "outcomes": {
+      "none": "pass",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 152,
+        "output": 811,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 1833,
+        "output": 189,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 1989,
+        "output": 178,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-16792": {
+    "base": "09786a173e7a0a488f46dd6000177c23e5d24eed",
+    "tests": 56,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 566,
+        "output": 9596,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 8400,
+        "output": 4611,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8469,
+        "output": 4350,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-16766": {
+    "base": "b8fe457a02cc24b3470ff678d0099c350b7fef43",
+    "tests": 9,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 250,
+        "output": 2750,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 8590,
+        "output": 671,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 8517,
+        "output": 824,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-16450": {
+    "base": "aefdd023dc4f73c441953ed51f5f05a076f0862f",
+    "tests": 41,
+    "same_context": false,
+    "outcomes": {
+      "none": "fail",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 346,
+        "output": 5536,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 9416,
+        "output": 6668,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 9100,
+        "output": 3211,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-15976": {
+    "base": "701441853569d370506514083b995d11f9a130bd",
+    "tests": 39,
+    "same_context": true,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 483,
+        "output": 9402,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 5847,
+        "output": 5094,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 5847,
+        "output": 6853,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-15875": {
+    "base": "b506169ad727ee39cb3d60c8b3ff5e315d443d8e",
+    "tests": 82,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 245,
+        "output": 10245,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 455,
+        "output": 11422,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 597,
+        "output": 12228,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-15809": {
+    "base": "28d913d3cead6c5646307ffa6540b21d65059dfd",
+    "tests": 13,
+    "same_context": false,
+    "outcomes": {
+      "none": "pass",
+      "m1": "unapplied",
+      "m2": "unapplied"
+    },
+    "usage": {
+      "none": {
+        "input": 182,
+        "output": 1467,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 9090,
+        "output": 1559,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 9030,
+        "output": 2886,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-15599": {
+    "base": "5e17a90c19f7eecfa10c1ab872648ae7e2131323",
+    "tests": 82,
+    "same_context": false,
+    "outcomes": {
+      "none": "fail",
+      "m1": "fail",
+      "m2": "fail"
+    },
+    "usage": {
+      "none": {
+        "input": 670,
+        "output": 609,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 2074,
+        "output": 872,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 2445,
+        "output": 1825,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  },
+  "sympy__sympy-15349": {
+    "base": "768da1c6f6ec907524b8ebbf6bf818c92b56101b",
+    "tests": 5,
+    "same_context": false,
+    "outcomes": {
+      "none": "unapplied",
+      "m1": "pass",
+      "m2": "pass"
+    },
+    "usage": {
+      "none": {
+        "input": 320,
+        "output": 3293,
+        "finish": "stop",
+        "empty": false
+      },
+      "m1": {
+        "input": 2780,
+        "output": 652,
+        "finish": "stop",
+        "empty": false
+      },
+      "m2": {
+        "input": 3354,
+        "output": 829,
+        "finish": "stop",
+        "empty": false
+      }
+    }
+  }
+}
