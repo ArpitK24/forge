@@ -1,6 +1,9 @@
-name: M2.10 pack replay
+name: M2.11 contiguous context replay
 on:
   workflow_dispatch:
+  push:
+    branches: [eval/m2-11-edit-analysis]
+    paths: ['.github/workflows/m210.yml']
 permissions:
   contents: read
 jobs:
@@ -19,6 +22,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: '1.26.12'
+      - run: test -z "$(gofmt -l internal/ctxengine/retrieve)"
       - run: go test -count=1 ./internal/ctxengine/retrieve ./internal/ctxengine/engine
       - run: |
           git worktree add --detach /tmp/previous d0a262e4d22e499b72a43a671152ddb6bec236d1
@@ -45,7 +49,15 @@ jobs:
                   old=sp.check_output(['/tmp/oldpack',d,'/tmp/issue'])
                   assert hashlib.sha256(old).hexdigest()==data[name]['digest']
                   assert json.loads(old)['m1']==json.loads(raw)['m1']
-                  if old!=raw: print('CHANGED',name,flush=True)
+                  before=json.loads(old)['m2']
+                  after=json.loads(raw)['m2']
+                  assert len(after.encode())<=8192*4
+                  if before!=after:
+                      first=before.splitlines()[0][4:-4]
+                      whole=(d/first).read_text()
+                      assert whole in after and after.startswith('=== '+first+' ===')
+                      assert after.endswith(before[before.find('\n=== ')+1:]) if '\n=== ' in before else True
+                      print('CHANGED',name,len(before.encode()),len(after.encode()),'target',first==r['source'],'printer', 'def _print_Function(' in before,'->','def _print_Function(' in after,flush=True)
                   packs=json.loads(raw)
               matched+=1
               deleted=[l[1:].strip() for l in r['patch'].splitlines() if l.startswith('-') and not l.startswith('---') and len(l.strip())>5]
