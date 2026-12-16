@@ -1,4 +1,4 @@
-name: M2.11 verified edit diagnostics
+name: M2.11 verified comparison
 on:
   workflow_dispatch:
   push:
