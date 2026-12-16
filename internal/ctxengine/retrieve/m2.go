@@ -289,7 +289,11 @@ func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budg
 	ordered = prioritizeBodies(ordered, chosen, scores, weights, prompt, related)
 	m.Opts.PackMinScore = 0
 
-	return m.pack(ordered, nil, chosen, budget, read, bodies)
+	lead := ""
+	if len(files) > 0 && weights[files[0]] >= 1 {
+		lead = files[0]
+	}
+	return m.packWithLead(ordered, nil, chosen, budget, read, bodies, lead)
 }
 
 // prioritizeBodies changes excerpt selection only. Preserve ranked files,
