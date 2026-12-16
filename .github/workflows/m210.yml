@@ -1,0 +1,62 @@
+name: M2.10 pack replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [eval/m2-10-replay]
+    paths: ['.github/workflows/m210.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [sympy, django]
+    env:
+      PROJECT: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.12'
+      - run: go test -count=1 ./internal/ctxengine/retrieve ./internal/ctxengine/engine
+      - run: |
+          go build -o /tmp/pack ./eval/m28
+          git clone --quiet --bare --single-branch --no-tags "https://github.com/$PROJECT/$PROJECT.git" /tmp/public.git
+          cd eval/m28
+          python3 - <<'PY'
+          from check import *
+          import tempfile
+          data=json.loads(Path('../m29/muse-ember-1.1.json').read_text())
+          import hashlib
+          matched=0
+          for r in get_tasks():
+              name=r['instance_id']
+              if name not in data: continue
+              assert data[name]['base']==r['base_commit']
+              with tempfile.TemporaryDirectory() as tmp:
+                  d=Path(tmp)
+                  with sp.Popen(['git','--git-dir=/tmp/public.git','archive',r['base_commit']],stdout=sp.PIPE) as g:
+                      sp.run(['tar','xf','-','-C',d],stdin=g.stdout,check=True)
+                  Path('/tmp/issue').write_text(r['problem_statement'])
+                  raw=sp.check_output(['/tmp/pack',d,'/tmp/issue'])
+                  assert hashlib.sha256(raw).hexdigest()==data[name]['digest']
+                  packs=json.loads(raw)
+              matched+=1
+              deleted=[l[1:].strip() for l in r['patch'].splitlines() if l.startswith('-') and not l.startswith('---') and len(l.strip())>5]
+              info={}
+              for a in ['m1','m2']:
+                  s=packs[a]
+                  files=re.findall(r'^=== (.*?) ===$',s,re.M)
+                  info[a]=[len(s),files.index(r['source'])+1 if r['source'] in files else 0,sum(t in s for t in deleted),[p for p in files if '/tests/' in p or p.startswith(('tests/','docs/'))]]
+                  if (data[name]['outcomes']['m1']=='pass')!=(data[name]['outcomes']['m2']=='pass'):
+                      print('BODY',name,a,[(p,re.findall(r'^-- (\S+) L',part,re.M)) for p,part in zip(files,re.split(r'^=== .*? ===,name,a,[(f.split('/')[-1],len(part),re.findall(r'^-- (\S+) L',part,re.M)[:6]) for f,part in zip(files,re.split(r'^=== .*? ===$',s,flags=re.M)[1:])])
+              print('AUDIT',name,r['source'],len(deleted),json.dumps(info),flush=True)
+          assert matched==sum(k.startswith(PROJECT+'__') for k in data)
+          PY
+,s,flags=re.M)[1:]) if p==r['source']])
+                      print('DETAIL',name,a,[(f.split('/')[-1],len(part),re.findall(r'^-- (\S+) L',part,re.M)[:6]) for f,part in zip(files,re.split(r'^=== .*? ===$',s,flags=re.M)[1:])])
+              print('AUDIT',name,r['source'],len(deleted),json.dumps(info),flush=True)
+          PY
