@@ -47,7 +47,7 @@ def run(job):
         try:
             with urllib.request.urlopen(req,timeout=180 if diagnostic else 350) as resp:
                 result=json.load(resp)
-            if diagnostic and result.get('model') != actual:
+            if diagnostic and result.get('model') != os.environ['MODEL']:
                 print('EXCLUDED',name,arm,'model mismatch',flush=True)
                 if attempt+1 < attempts:
                     continue
