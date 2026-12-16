@@ -15,6 +15,8 @@ model = 'cheaperinference/' + actual
 project = os.environ['PROJECT']
 rng = random.Random(37)
 arms = ['m1','m2','guided'] if os.environ.get('EDIT_DIAGNOSTIC') == '1' else ['m1','m2'] if new else ['none','m1','m2']
+if os.environ.get('COMPARE_LEAD') == '1':
+    arms = ['previous','m2']
 jobs = []
 for name in json.loads((root/'ids').read_text()):
     jobs.extend((name,a) for a in rng.sample(arms,len(arms)))
