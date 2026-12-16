@@ -1,4 +1,4 @@
-name: M2.10 repeated diagnostic
+name: M2.10 Nemotron diagnostic
 on:
   workflow_dispatch:
   push:
@@ -13,26 +13,78 @@ jobs:
     env:
       PROJECT: sympy
       EVAL_M29: '1'
-      MODEL: muse-ember-1.1
+      MODEL: nemotron-3.5-lightning-free
     steps:
-      - name: Check provider support
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.12'
+      - name: Verify qualified-name regression and run engine tests
+        run: |
+          set -euo pipefail
+          git worktree add --detach /tmp/previous d0a262e4d22e499b72a43a671152ddb6bec236d1
+          cp internal/ctxengine/retrieve/qualified_test.go /tmp/previous/internal/ctxengine/retrieve/
+          (cd /tmp/previous && go build -o /tmp/oldpack ./eval/m28)
+          if (cd /tmp/previous && go test ./internal/ctxengine/retrieve -run '^TestQualifiedPriority$') >/tmp/before 2>&1; then exit 1; fi
+          grep 'expected chunk' /tmp/before
+          test -z "$(gofmt -l internal/ctxengine/retrieve)"
+          go test -count=1 ./internal/ctxengine/...
+      - name: Select the three prior misses and confirm both controls
+        run: |
+          set -euo pipefail
+          sed '/^python3 eval\/m28\/check.py prepare/d' eval/m28/prepare.sh | bash
+          cd eval/m28
+          python3 - <<'PY'
+          import check as c
+          import json, subprocess, hashlib
+          from pathlib import Path
+          c.ROOT.mkdir()
+          prior=json.loads(Path('../m29/muse-ember-1.1.json').read_text())
+          ids=[]
+          for r in c.get_tasks():
+              k=r['instance_id']
+              if k not in prior or prior[k]['outcomes']['m1']!='pass' or prior[k]['outcomes']['m2']=='pass': continue
+              assert r['base_commit']==prior[k]['base']
+              assert c.prepare(r)==k
+              d=c.ROOT/k
+              # prepare has now applied the tests, so use a clean second archive for the old pack.
+              import tempfile
+              with tempfile.TemporaryDirectory() as old:
+                  with subprocess.Popen(['git','--git-dir=/tmp/public.git','archive',r['base_commit']],stdout=subprocess.PIPE) as g:
+                      subprocess.run(['tar','xf','-','-C',old],stdin=g.stdout,check=True)
+                  raw=subprocess.check_output(['/tmp/oldpack',old,d/'issue'])
+              assert hashlib.sha256(raw).hexdigest()==prior[k]['digest']
+              print('INPUT',k,'identical to M2.9',raw==(d/'packs').read_bytes())
+              ids.append(k)
+          assert len(ids)==3
+          (c.ROOT/'ids').write_text(json.dumps(ids))
+          PY
+      - name: Repeat paired completions three times
         env:
           FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
         run: |
+          set -euo pipefail
+          for i in 1 2 3; do
+            python3 eval/m28/run.py
+            for d in /tmp/paired/sympy__*; do
+              for a in m1 m2; do
+                cp "$d/$a" "$d/$a.$i"
+              done
+            done
+          done
+      - name: Test each response in isolation without credentials
+        run: |
+          cd eval/m28
           python3 - <<'PY'
-          import urllib.request as u, urllib.error, json,os,re
-          base='https://www.freeai.com/api/v1/'
-          headers={'Authorization':'Bearer '+os.environ['FREEAI_API_KEY'],'Content-Type':'application/json'}
-          def probe(path,data=None):
-              try:
-                  with u.urlopen(u.Request(base+path,data=data,headers=headers),timeout=90) as r:
-                      j=json.load(r)
-                      if not data:
-                          print('available',[m['id'] for m in j['data'] if re.fullmatch(r'[a-zA-Z0-9_./:-]{1,90}',m['id'])][:60])
-                      else: print('OK')
-              except urllib.error.HTTPError as e:
-                  msg=e.read().decode(errors='ignore').lower()
-                  print('http',e.code,[s for s in ('quota','limit','unavailable','credit','balance','not found','unknown','invalid','model','provider','support','max_tokens','reasoning','temperature','deprecated','disabled','insufficient','rate','api key','not available','request','free tier','payment','allowed','exceed','budget','access') if s in msg])
-          probe('models')
-          probe('chat/completions',json.dumps(dict(model='cheaperinference/'+os.environ['MODEL'],temperature=0,max_tokens=24576,reasoning_effort='low',messages=[dict(role='user',content='Reply only OK.')])).encode())
+          import check as c
+          import json
+          from concurrent.futures import ThreadPoolExecutor
+          def evaluate(name):
+              for i in (1,2,3):
+                  print('TRIAL',name,i,[c.score((name,f'{arm}.{i}')) for arm in ('m1','m2')],flush=True)
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              list(pool.map(evaluate,json.loads((c.ROOT/'ids').read_text())))
           PY
