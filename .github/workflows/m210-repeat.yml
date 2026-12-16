@@ -1,6 +1,9 @@
-name: M2.11 leading file comparison
+name: M2.11 verified edit diagnostics
 on:
   workflow_dispatch:
+  push:
+    branches: [eval/m2-11-edit-analysis]
+    paths: ['.github/workflows/m210-repeat.yml']
 permissions:
   contents: read
 jobs:
@@ -8,7 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      COMPARE_LEAD: '1'
       EDIT_DIAGNOSTIC: '1'
       PROJECT: sympy
       EVAL_M29: '1'
@@ -31,7 +33,7 @@ jobs:
           grep 'expected chunk' /tmp/before
           test -z "$(gofmt -l internal/ctxengine/retrieve)"
           go test -count=1 ./internal/ctxengine/...
-      - name: Select the changed case and confirm both controls
+      - name: Select the three prior misses and confirm both controls
         run: |
           set -euo pipefail
           sed '/^python3 eval\/m28\/check.py prepare/d' eval/m28/prepare.sh | bash
@@ -47,7 +49,7 @@ jobs:
           ids=[]
           for r in c.get_tasks():
               k=r['instance_id']
-              if k!='sympy__sympy-15345': continue
+              if k not in prior or prior[k]['outcomes']['m1']!='pass' or prior[k]['outcomes']['m2']=='pass': continue
               assert r['base_commit']==prior[k]['base']
               assert c.prepare(r)==k
               d=c.ROOT/k
@@ -58,29 +60,23 @@ jobs:
                       subprocess.run(['tar','xf','-','-C',old],stdin=g.stdout,check=True)
                   raw=subprocess.check_output(['/tmp/oldpack',old,d/'issue'])
               assert hashlib.sha256(raw).hexdigest()==prior[k]['digest']
-              new=json.loads((d/'packs').read_text())
-              assert new['m1']==json.loads(raw)['m1']
-              new['previous']=json.loads(raw)['m2']
-              assert 'def _print_Function(' not in new['previous']
-              assert 'def _print_Function(' in new['m2']
-              (d/'packs').write_text(json.dumps(new))
+              baseline=json.loads(raw)
+              candidate=json.loads((d/'packs').read_text())
+              assert candidate['m1']==baseline['m1']
+              if candidate['m2']!=baseline['m2']:
+                  assert 'def _print_Function(' in candidate['m2']
+                  baseline['contiguous']=candidate['m2']
+                  (d/'packs').write_text(json.dumps(baseline))
               ids.append(k)
-          assert len(ids)==1
+          assert len(ids)==3
           (c.ROOT/'ids').write_text(json.dumps(ids))
           PY
-      - name: Repeat M2 comparison twice
+      - name: Request one response per input
         env:
           FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
         run: |
           set -euo pipefail
-          for i in 1 2; do
-            python3 eval/m28/run.py
-            for d in /tmp/paired/sympy__*; do
-              for a in previous m2; do
-                cp "$d/$a" "$d/$a.$i"
-              done
-            done
-          done
+          python3 eval/m28/run.py
       - name: Test each response in isolation without credentials
         run: |
           cd eval/m28
@@ -89,8 +85,13 @@ jobs:
           import json
           from concurrent.futures import ThreadPoolExecutor
           def evaluate(name):
-              for i in (1,2):
-                  print('TRIAL',name,i,[c.score((name,f'{arm}.{i}')) for arm in ('previous','m2')],flush=True)
+              d=c.ROOT/name
+              arms=['m1','m2','guided']
+              if 'contiguous' in json.loads((d/'packs').read_text()):
+                  arms.append('contiguous')
+              for a in arms:
+                  result=c.score((name,a)) if (d/a).exists() else 'excluded'
+                  print('TRIAL',name,a,result,flush=True)
           with ThreadPoolExecutor(max_workers=3) as pool:
               list(pool.map(evaluate,json.loads((c.ROOT/'ids').read_text())))
           PY
