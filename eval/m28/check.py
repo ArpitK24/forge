@@ -128,6 +128,23 @@ def get_tasks():
     return sorted(rows, key=lambda r:r['created_at'], reverse=True)
 
 
+def diagnose(original, old, new, pack):
+    if not old.strip():
+        return 'empty', False
+    count = original.count(old)
+    if not count:
+        reason = 'missing'
+        if ' '.join(old.split()) in ' '.join(original.split()):
+            reason = 'whitespace_only'
+    elif count > 1:
+        reason = 'ambiguous'
+    elif old == new:
+        reason = 'unchanged'
+    else:
+        reason = 'unique'
+    return reason, old in pack
+
+
 def score(pair):
     name, arm = pair
     d = ROOT/name
@@ -142,6 +159,13 @@ def score(pair):
         if src.resolve()!=src or not src.resolve().is_relative_to(repo) or not src.is_file():
             return 'invalid'
         original = src.read_text()
+        if not isinstance(old,str) or not isinstance(new,str):
+            return 'invalid'
+        if os.environ.get('EDIT_DIAGNOSTIC') == '1':
+            key = arm.split('.')[0]
+            pack = json.loads((d/'packs').read_text())['m2' if key == 'guided' else key]
+            reason, visible = diagnose(original,old,new,pack)
+            print('EDIT',name,arm,reason,'in_pack',visible,'file_header',f'=== {path} ===' in pack,flush=True)
         if not old.strip() or original.count(old)!=1 or old==new:
             return 'unapplied'
         edited = original.replace(old,new,1)
