@@ -15,11 +15,12 @@ model = 'cheaperinference/' + actual
 project = os.environ['PROJECT']
 rng = random.Random(37)
 arms = ['m1','m2','guided'] if os.environ.get('EDIT_DIAGNOSTIC') == '1' else ['m1','m2'] if new else ['none','m1','m2']
-if os.environ.get('COMPARE_LEAD') == '1':
-    arms = ['previous','m2']
 jobs = []
 for name in json.loads((root/'ids').read_text()):
-    jobs.extend((name,a) for a in rng.sample(arms,len(arms)))
+    variants = arms.copy()
+    if os.environ.get('EDIT_DIAGNOSTIC') == '1' and 'contiguous' in json.loads((root/name/'packs').read_text()):
+        variants.append('contiguous')
+    jobs.extend((name,a) for a in rng.sample(variants,len(variants)))
 
 
 def run(job):
@@ -40,14 +41,23 @@ def run(job):
         data=json.dumps(dict(model=model,temperature=0,max_tokens=24576,reasoning_effort="low",
                              messages=[dict(role='system',content='Return the JSON edit directly. Keep analysis brief. /no_think'),dict(role='user',content=prompt)])).encode(),
         headers={'Authorization':'Bearer '+os.environ['FREEAI_API_KEY'],'Content-Type':'application/json'})
-    for attempt in range(5):
+    diagnostic = os.environ.get('EDIT_DIAGNOSTIC') == '1'
+    attempts = 2 if diagnostic else 5
+    for attempt in range(attempts):
         try:
-            with urllib.request.urlopen(req,timeout=350) as resp:
+            with urllib.request.urlopen(req,timeout=180 if diagnostic else 350) as resp:
                 result=json.load(resp)
+            if diagnostic and result.get('model') != actual:
+                print('EXCLUDED',name,arm,'model mismatch',flush=True)
+                if attempt+1 < attempts:
+                    continue
+                return None
             break
         except (OSError,ValueError) as e:
             print('ERROR',name,arm,getattr(e,'code',type(e).__name__),flush=True)
-            if attempt==4 or getattr(e,'code',0) in (400,401,403,404):
+            if attempt+1==attempts or getattr(e,'code',0) in (400,401,403,404):
+                if diagnostic:
+                    return None
                 raise
             time.sleep(15*(attempt+1))
     answer=(result['choices'][0]['message'].get('content') or '').strip()
@@ -71,6 +81,9 @@ def run(job):
 results=[]
 with cf.ThreadPoolExecutor(max_workers=4) as pool:
     results.extend(pool.map(run,jobs))
+if os.environ.get('EDIT_DIAGNOSTIC') == '1':
+    print('Verified responses',sum(v is not None for v in results),'of',len(results))
+    raise SystemExit(0)
 print('RESULT models',sorted(set(r[0] for r in results)))
 def valid(n,a):
     try:
