@@ -1,9 +1,6 @@
 name: M2.10 pack replay
 on:
   workflow_dispatch:
-  push:
-    branches: [eval/m2-10-replay]
-    paths: ['.github/workflows/m210.yml']
 permissions:
   contents: read
 jobs:
