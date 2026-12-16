@@ -307,11 +307,11 @@ func prioritizeBodies(hits []index.Hit, files []string, scores map[int64]signals
 			continue
 		}
 		v := scores[h.ChunkID]
-		name := h.Name
+		name := strings.ToLower(h.Name)
+		named := name != "" && prompt.words[name]
 		if j := strings.LastIndexByte(name, '.'); j >= 0 {
-			name = name[j+1:]
+			named = named || prompt.methods[name] || prompt.words[name[j+1:]]
 		}
-		named := name != "" && prompt.words[strings.ToLower(name)]
 		support := weights[h.Path] > 0 && weights[h.Path] < 1
 		switch {
 		case i == 0 || (len(related) > 0 && h.ChunkID == related[0].ChunkID):
