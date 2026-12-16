@@ -1,9 +1,6 @@
 name: M2.11 verified comparison
 on:
   workflow_dispatch:
-  push:
-    branches: [eval/m2-11-edit-analysis]
-    paths: ['.github/workflows/m210-repeat.yml']
 permissions:
   contents: read
 jobs:
