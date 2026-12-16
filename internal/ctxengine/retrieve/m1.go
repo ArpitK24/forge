@@ -191,7 +191,12 @@ type packSource struct {
 // signature lines (L2) for further matches in those files. Output is
 // grouped by file in rank order, chunks in line order.
 func (m M1) pack(hits []index.Hit, activity map[string]float64, files []string, budget int, src packSource, bodies map[string]bool) Pack {
+	return m.packWithLead(hits, activity, files, budget, src, bodies, "")
+}
+
+func (m M1) packWithLead(hits []index.Hit, activity map[string]float64, files []string, budget int, src packSource, bodies map[string]bool, lead string) Pack {
 	o := m.Opts
+	var source string
 	// Chunks in files the session touched get the same activity
 	// boost their file got, so an edited file's matches are packed
 	// even when other files match the query better.
@@ -224,6 +229,9 @@ func (m M1) pack(hits []index.Hit, activity map[string]float64, files []string, 
 			content, ok := src.read(h.Path)
 			if !ok {
 				return "", false
+			}
+			if h.Path == lead {
+				source = content
 			}
 			cs = src.store.Bodies(h.Path, content)
 			chunkCache[h.Path] = cs
@@ -319,6 +327,14 @@ func (m M1) pack(hits []index.Hit, activity map[string]float64, files []string, 
 				b.WriteString(it.text)
 			} else {
 				b.WriteString(sigLine(it.h))
+			}
+		}
+		// Use only spare capacity. The first section can be replaced
+		// without parsing any delimiters from untrusted source text.
+		if hasBody && f == files[0] && f == lead {
+			if section := completeSection(f, source, bytesUsed-b.Len(), budget, maxChunk); section != "" {
+				b.Reset()
+				b.WriteString(section)
 			}
 		}
 		// gold_in_pack counts a file only when real code from it is
