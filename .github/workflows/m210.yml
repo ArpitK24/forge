@@ -52,11 +52,8 @@ jobs:
                   files=re.findall(r'^=== (.*?) ===$',s,re.M)
                   info[a]=[len(s),files.index(r['source'])+1 if r['source'] in files else 0,sum(t in s for t in deleted),[p for p in files if '/tests/' in p or p.startswith(('tests/','docs/'))]]
                   if (data[name]['outcomes']['m1']=='pass')!=(data[name]['outcomes']['m2']=='pass'):
-                      print('BODY',name,a,[(p,re.findall(r'^-- (\S+) L',part,re.M)) for p,part in zip(files,re.split(r'^=== .*? ===,name,a,[(f.split('/')[-1],len(part),re.findall(r'^-- (\S+) L',part,re.M)[:6]) for f,part in zip(files,re.split(r'^=== .*? ===$',s,flags=re.M)[1:])])
-              print('AUDIT',name,r['source'],len(deleted),json.dumps(info),flush=True)
-          assert matched==sum(k.startswith(PROJECT+'__') for k in data)
-          PY
-,s,flags=re.M)[1:]) if p==r['source']])
+                      print('BODY',name,a,[(p,re.findall(r'^-- (\S+) L',part,re.M)) for p,part in zip(files,re.split(r'^=== .*? ===$',s,flags=re.M)[1:]) if p==r['source']])
                       print('DETAIL',name,a,[(f.split('/')[-1],len(part),re.findall(r'^-- (\S+) L',part,re.M)[:6]) for f,part in zip(files,re.split(r'^=== .*? ===$',s,flags=re.M)[1:])])
               print('AUDIT',name,r['source'],len(deleted),json.dumps(info),flush=True)
+          assert matched==sum(k.startswith(PROJECT+'__') for k in data)
           PY
