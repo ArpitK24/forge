@@ -12,6 +12,7 @@ import (
 type intent struct {
 	tests, docs bool
 	words       map[string]bool
+	methods     map[string]bool
 }
 
 func queryIntent(prompt string) intent {
@@ -21,6 +22,17 @@ func queryIntent(prompt string) intent {
 	}) {
 		word = strings.Trim(word, ".")
 		q.words[word] = true
+		// Keep receiver and method together for pkg.Receiver.Method.
+		// A qualified reference must not promote every same-named method.
+		if end := strings.LastIndexByte(word, '.'); end > 0 {
+			start := strings.LastIndexByte(word[:end], '.') + 1
+			if start < end {
+				if q.methods == nil {
+					q.methods = make(map[string]bool)
+				}
+				q.methods[word[start:]] = true
+			}
+		}
 		switch word {
 		case "test", "tests", "testing", "pytest", "unittest", "fixtures", "fixture", "coverage", "spec", "specs":
 			q.tests = true
