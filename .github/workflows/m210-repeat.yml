@@ -1,13 +1,44 @@
-name: M2.12 one correction
+name: M2.13 build and source checks
 on:
   workflow_dispatch:
+  push:
+    branches: [eval/m2-13-line-edits]
+    paths: ['.github/workflows/m210-repeat.yml']
 permissions:
   contents: read
 jobs:
+  binary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.12'
+      - name: Measure stripped production builds
+        run: |
+          set -euo pipefail
+          git worktree add --detach /tmp/prod c57b701d8a783fc8a3c65822adbcddf22c29cfd4
+          (cd /tmp/prod && bash scripts/build.sh)
+          stat -c 'SIZE %n %s' /tmp/prod/dist/forge-*
+          file /tmp/prod/dist/forge-linux
+          readelf -lW /tmp/prod/dist/forge-linux > /tmp/headers
+          readelf -dW /tmp/prod/dist/forge-linux > /tmp/dynamic
+          if grep -E 'INTERP|NEEDED' /tmp/headers /tmp/dynamic; then exit 1; fi
+          echo STATIC verified
+          bash scripts/build.sh linux
+          sha256sum /tmp/prod/dist/forge-linux dist/forge-linux
+          CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w" -o /tmp/evalcmd ./cmd/forge
+          (cd /tmp/prod && CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w" -o /tmp/maincmd ./cmd/forge)
+          cmp /tmp/maincmd /tmp/evalcmd
+          echo IDENTICAL without VCS stamping
   diagnostic:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
+      LINE_EVAL: '1'
       PROJECT: sympy
       EVAL_M29: '1'
     steps:
@@ -24,9 +55,4 @@ jobs:
           set -euo pipefail
           sed '/^python3 eval\/m28\/check.py prepare/d' eval/m28/prepare.sh | bash
           python3 eval/m28/retry.py prepare
-      - name: Generate first edits and at most one exact correction
-        env:
-          FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
-        run: python3 eval/m28/retry.py run
-      - name: Score in isolated containers without credentials
-        run: python3 eval/m28/retry.py score
+      - run: test -z "$(gofmt -l eval/m28/main.go)"
