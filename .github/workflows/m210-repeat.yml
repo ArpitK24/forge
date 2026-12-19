@@ -1,4 +1,4 @@
-name: M2.13 build and source checks
+name: M2.13 paired line edits
 on:
   workflow_dispatch:
   push:
@@ -7,33 +7,6 @@ on:
 permissions:
   contents: read
 jobs:
-  binary:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-go@v7
-        with:
-          go-version: '1.26.12'
-      - name: Measure stripped production builds
-        run: |
-          set -euo pipefail
-          git worktree add --detach /tmp/prod c57b701d8a783fc8a3c65822adbcddf22c29cfd4
-          (cd /tmp/prod && bash scripts/build.sh)
-          stat -c 'SIZE %n %s' /tmp/prod/dist/forge-*
-          file /tmp/prod/dist/forge-linux
-          readelf -lW /tmp/prod/dist/forge-linux > /tmp/headers
-          readelf -dW /tmp/prod/dist/forge-linux > /tmp/dynamic
-          if grep -E 'INTERP|NEEDED' /tmp/headers /tmp/dynamic; then exit 1; fi
-          echo STATIC verified
-          bash scripts/build.sh linux
-          sha256sum /tmp/prod/dist/forge-linux dist/forge-linux
-          CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w" -o /tmp/evalcmd ./cmd/forge
-          (cd /tmp/prod && CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w" -o /tmp/maincmd ./cmd/forge)
-          cmp /tmp/maincmd /tmp/evalcmd
-          echo IDENTICAL without VCS stamping
   diagnostic:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -48,11 +21,41 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: '1.26.12'
-      - name: Check retry and scoring boundaries
-        run: python3 -m unittest discover -v -s eval/m28 -p test_retry.py
+      - name: Check line edit and scoring boundaries
+        run: python3 -m unittest discover -v -s eval/m28 -p test_line_edits.py
       - name: Reproduce frozen packs and validate both controls
         run: |
           set -euo pipefail
           sed '/^python3 eval\/m28\/check.py prepare/d' eval/m28/prepare.sh | bash
           python3 eval/m28/retry.py prepare
       - run: test -z "$(gofmt -l eval/m28/main.go)"
+      - name: Match every editable line to the displayed source
+        run: |
+          cd eval/m28
+          python3 - <<'PY'
+          import line_edits as e
+          for k in e.r.IDS:
+              d=e.c.ROOT/k
+              for arm in e.r.ARMS:
+                  view=e.view(d,arm)
+                  count=0
+                  for path,spans in view['Spans'].items():
+                      if '/tests/' in path or not path.startswith('sympy/'):
+                          continue
+                      raw=(d/'src'/path).read_bytes()
+                      assert e.hashlib.sha256(raw).hexdigest()==view['Digests'][path]
+                      lines=raw.decode().split('\n')
+                      for lo,hi in spans:
+                          assert 1<=lo<=hi<=len(lines)
+                          count+=hi-lo+1
+                          body=''.join(f'{n}|{lines[n-1]}\n' for n in range(lo,hi+1))
+                          assert '\n'+body in view['Text']
+                  print('VISIBLE',k,arm,count)
+                  assert count>0
+          PY
+      - name: Generate one response per format and arm
+        env:
+          FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
+        run: python3 eval/m28/line_edits.py run
+      - name: Score in isolated containers without credentials
+        run: python3 eval/m28/line_edits.py score
