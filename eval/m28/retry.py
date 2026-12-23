@@ -90,6 +90,8 @@ def request(prompt, label):
             if result.get('model') != MODEL:
                 print('EXCLUDED',label,'model mismatch',flush=True)
                 return None
+            reason = result['choices'][0].get('finish_reason')
+            print('FINISH',label,reason if reason in ('stop','length','content_filter') else 'other',flush=True)
             usage = result.get('usage') or {}
             answer = result['choices'][0]['message'].get('content') or ''
             print('TOKENS',label,usage.get('prompt_tokens'),usage.get('completion_tokens'),flush=True)
