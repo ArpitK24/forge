@@ -10,9 +10,13 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
+        shard: [0, 1]
         project: [sympy, django]
     env:
+      SHARD: ${{ matrix.shard }}
+      SHARDS: '2'
       LINE_EVAL: '1'
       PROJECT: ${{ matrix.project }}
     steps:
