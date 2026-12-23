@@ -230,6 +230,44 @@ func hybrid(tr index.Traversal, extra []index.Hit, activity map[string]float64, 
 	return result
 }
 
+// A broad report can bury a named implementation below the global cutoff.
+// Keep this exception narrow and do not promote incidental tests or docs.
+func mentionsImplementation(prompt intent, h index.Hit) bool {
+	name := strings.ToLower(h.Name)
+	if name == "" {
+		return false
+	}
+	if j := strings.LastIndexByte(name, '.'); j >= 0 {
+		if prompt.methods[name] || prompt.words[name] {
+			return true
+		}
+		name = name[j+1:]
+	}
+	return len(name) >= 5 && prompt.words[name]
+}
+
+// Keep the graph slot. When its best hit is supporting material, prefer
+// a similarly scored implementation unless the query requested that support.
+func graphSlot(hits []index.Hit, scores map[int64]signals, weights map[string]float64) int {
+	first := -1
+	for i, h := range hits {
+		v := scores[h.ChunkID]
+		if v.lex > 0 || v.graph <= 0 {
+			continue
+		}
+		if first < 0 {
+			first = i
+		}
+		if h.Score < .8*hits[first].Score {
+			break
+		}
+		if weights[h.Path] == 0 || weights[h.Path] >= 1 {
+			return i
+		}
+	}
+	return first
+}
+
 // Reserve the first two body opportunities for a strong lexical hit and
 // a graph-only discovery. Ranking remains independent of packing order.
 func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budget int, read packSource, bodies map[string]bool, weights map[string]float64, prompt intent) Pack {
@@ -240,14 +278,20 @@ func packHybrid(hits []index.Hit, scores map[int64]signals, files []string, budg
 	// Allow one additional strong direct discovery while keeping broad
 	// graph neighborhoods from consuming the lexical budget.
 	strong := false
-	for _, h := range hits {
+	slot := graphSlot(hits, scores, weights)
+	leading := files[:min(5, len(files))]
+	for i, h := range hits {
 		v := scores[h.ChunkID]
 		switch {
 		case v.lex > 0 && len(lexical) == 0:
 			lexical = append(lexical, h)
-		case v.lex == 0 && v.graph > 0 && len(related) == 0:
+		case i == slot:
 			related = append(related, h)
+		case v.lex == 0 && weights[h.Path] > 0 && weights[h.Path] < 1:
+			continue
 		case v.lex >= DefaultM1Options.PackMinScore || h.Score >= max(hits[0].Score, .6)*DefaultM1Options.PackMinScore:
+			rest = append(rest, h)
+		case v.lex > 0 && weights[h.Path] >= 1 && slices.Contains(leading, h.Path) && mentionsImplementation(prompt, h):
 			rest = append(rest, h)
 		case !strong && v.graph >= .5:
 			strong = true
