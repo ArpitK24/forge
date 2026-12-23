@@ -1,4 +1,5 @@
 """M2.14 paired repair pilot. Select by date and control validity only."""
+import os
 import json
 import random
 import re
@@ -53,7 +54,12 @@ def bounded(v, cap):
 def prepare():
     c.ROOT.mkdir()
     ids = []
-    for row in islice(audit.fresh(c.get_tasks()),10):
+    rows = c.get_tasks()
+    if os.getenv('COVERAGE_DIAGNOSTIC') == '1':
+        selected = [r for r in rows if r['instance_id'] in {'django__django-14349','django__django-14534'}]
+    else:
+        selected = islice(audit.fresh(rows),10)
+    for row in selected:
         git = ['git','--git-dir=/tmp/public.git']
         sha = row['base_commit']
         if c.sp.run(git+['cat-file','-e',sha+'^{tree}']).returncode:
@@ -68,6 +74,10 @@ def prepare():
         assert old['m1']==new['m1']
         views = dict(zip(ARMS,[bounded(x,cap) for x in (new['m1'],old['m2'],new['m2'])]))
         (d/'issue.lines').write_text(json.dumps(views))
+        if os.getenv('COVERAGE_DIAGNOSTIC') == '1':
+            for a,v in views.items():
+                spans = v['Spans'].get(row['source'],[])
+                print('DISPLAYED',name,a,sum(any(lo<=n<=hi for lo,hi in spans) for n in audit.anchors(row['patch'])))
         ids.append(name)
         print('CASE',name,row['base_commit'],views['current']==views['candidate'],flush=True)
         if len(ids)==2:
