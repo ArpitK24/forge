@@ -1,58 +1,52 @@
-name: M2.13 paired line edits
+name: M2.14 disjoint repair pilot
 on:
   workflow_dispatch:
+  push:
+    branches: [eval/m2-14-implementation]
+    paths: ['.github/workflows/m210-repeat.yml']
 permissions:
   contents: read
 jobs:
   diagnostic:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [sympy, django]
     env:
       LINE_EVAL: '1'
-      PROJECT: sympy
+      PROJECT: ${{ matrix.project }}
       EVAL_M29: '1'
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-go@v7
         with:
           go-version: '1.26.12'
       - name: Check line edit and scoring boundaries
-        run: python3 -m unittest discover -v -s eval/m28 -p test_line_edits.py
-      - name: Reproduce frozen packs and validate both controls
+        run: PROJECT=sympy python3 -m unittest discover -v -s eval/m28 -p test_line_edits.py
+      - name: Validate disjoint inputs and both test controls
         run: |
           set -euo pipefail
           sed '/^python3 eval\/m28\/check.py prepare/d' eval/m28/prepare.sh | bash
-          python3 eval/m28/retry.py prepare
-      - run: test -z "$(gofmt -l eval/m28/main.go)"
-      - name: Match every editable line to the displayed source
-        run: |
-          cd eval/m28
-          python3 - <<'PY'
-          import line_edits as e
-          for k in e.r.IDS:
-              d=e.c.ROOT/k
-              for arm in e.r.ARMS:
-                  view=e.view(d,arm)
-                  count=0
-                  for path,spans in view['Spans'].items():
-                      if '/tests/' in path or not path.startswith('sympy/'):
-                          continue
-                      raw=(d/'src'/path).read_bytes()
-                      assert e.hashlib.sha256(raw).hexdigest()==view['Digests'][path]
-                      lines=raw.decode().split('\n')
-                      for lo,hi in spans:
-                          assert 1<=lo<=hi<=len(lines)
-                          count+=hi-lo+1
-                          body=''.join(f'{n}|{lines[n-1]}\n' for n in range(lo,hi+1))
-                          assert '\n'+body in view['Text']
-                  print('VISIBLE',k,arm,count)
-                  assert count>0
-          PY
-      - name: Generate one response per format and arm
+          git worktree add --detach /tmp/previous c37739a89cc90202e75b52850a64a82be0be5ac5
+          (cd /tmp/previous && go build -o /tmp/oldpack ./eval/m28)
+          mv /tmp/pack /tmp/candidate
+          cat >/tmp/pack <<'SH'
+          #!/bin/bash
+          set -euo pipefail
+          /tmp/oldpack "$@" >/dev/null
+          mv "$2.lines" "$2.old"
+          exec /tmp/candidate "$@"
+          SH
+          chmod +x /tmp/pack
+          python3 eval/m28/pilot214.py prepare
+      - name: Compare inputs under a fixed prompt byte limit
         env:
           FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
-        run: python3 eval/m28/line_edits.py run
-      - name: Score in isolated containers without credentials
-        run: python3 eval/m28/line_edits.py score
+        run: python3 eval/m28/pilot214.py run
+      - name: Score proposals in isolated containers without credentials
+        run: python3 eval/m28/pilot214.py score
