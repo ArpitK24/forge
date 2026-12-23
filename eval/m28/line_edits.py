@@ -52,7 +52,7 @@ def patch(repo, manifest, answer):
     if not isinstance(a, dict) or set(a) != {'path','start','end','new'}:
         raise ValueError('schema')
     path, first, last, new = (a[k] for k in ('path','start','end','new'))
-    if (not isinstance(path, str) or not re.fullmatch(r'sympy/(?:\w+/)*\w+\.py', path)
+    if (not isinstance(path, str) or not re.fullmatch(re.escape(c.PROJECT)+r'/(?:\w+/)*\w+\.py', path)
             or '/tests/' in path or 'conftest' in path or path not in manifest['Spans']):
         raise ValueError('path')
     if type(first) is not int or type(last) is not int or not 1 <= first <= last:
