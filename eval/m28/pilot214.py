@@ -54,6 +54,10 @@ def prepare():
     c.ROOT.mkdir()
     ids = []
     for row in islice(audit.fresh(c.get_tasks()),10):
+        git = ['git','--git-dir=/tmp/public.git']
+        sha = row['base_commit']
+        if c.sp.run(git+['cat-file','-e',sha+'^{tree}']).returncode:
+            c.sp.run(git+['fetch','--no-tags','origin',sha],check=True)
         cap = LIMIT-len(prefix(row['problem_statement']).encode())
         if cap < 4096 or not c.prepare(row):
             continue
@@ -70,6 +74,8 @@ def prepare():
             break
     (c.ROOT/'ids').write_text(json.dumps(ids))
     print('ELIGIBLE',len(ids),flush=True)
+    if not ids:
+        raise SystemExit('No valid controls. No model scores.')
 
 
 def run(name):
