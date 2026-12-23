@@ -1,4 +1,5 @@
 """Compare displayed implementation lines against the base side of each patch."""
+import os
 import json
 import re
 import hashlib
@@ -88,5 +89,13 @@ if __name__=='__main__':
     assert len(known)==sum(k.startswith(c.PROJECT+'__') for k in frozen)
     new = list(fresh(tasks))[:10]
     print('COHORT',c.PROJECT,len(known),len(new),flush=True)
-    for row in new+known:
+    for row in (new+known)[int(os.environ.get('SHARD','0'))::int(os.environ.get('SHARDS','1'))]:
+        sha = row['base_commit']
+        git = ['git','--git-dir=/tmp/public.git']
+        if sp.run(git+['cat-file','-e',sha+'^{tree}']).returncode:
+            sp.run(git+['fetch','--no-tags','origin',sha])
+            if sp.run(git+['cat-file','-e',sha+'^{tree}']).returncode:
+                print('UNAVAILABLE',row['instance_id'],sha,flush=True)
+                assert row['instance_id'] not in frozen
+                continue
         inspect(row,frozen)
