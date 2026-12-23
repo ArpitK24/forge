@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [sympy, django]
+        project: [sympy]
     env:
       LINE_EVAL: '1'
       PROJECT: ${{ matrix.project }}
