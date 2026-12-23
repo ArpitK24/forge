@@ -1,9 +1,6 @@
 name: M2.14 disjoint repair pilot
 on:
   workflow_dispatch:
-  push:
-    branches: [eval/m2-14-implementation]
-    paths: ['.github/workflows/m210-repeat.yml']
 permissions:
   contents: read
 jobs:
@@ -13,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [sympy]
+        project: [sympy, django]
     env:
       LINE_EVAL: '1'
       PROJECT: ${{ matrix.project }}
