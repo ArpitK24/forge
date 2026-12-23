@@ -1,9 +1,6 @@
 name: M2.14 implementation coverage
 on:
   workflow_dispatch:
-  push:
-    branches: [eval/m2-14-implementation]
-    paths: ['.github/workflows/m210.yml']
 permissions:
   contents: read
 jobs:
