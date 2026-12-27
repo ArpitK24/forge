@@ -1,4 +1,4 @@
-name: M2.15 path and environment checks
+name: M2.15 paired path reliability
 on:
   workflow_dispatch:
   push:
@@ -15,6 +15,7 @@ jobs:
       matrix:
         project: [sympy, django, xarray]
     env:
+      PATH_EVAL: '1'
       LINE_EVAL: '1'
       PROJECT: ${{ matrix.project }}
       EVAL_M29: '1'
@@ -22,12 +23,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          fetch-depth: 0
       - uses: actions/setup-go@v7
         with:
           go-version: '1.26.12'
+      - run: test -z "$(gofmt -l eval/m28/main.go)"
       - name: Check line edit and scoring boundaries
-        run: PROJECT=sympy python3 -m unittest discover -v -s eval/m28 -p test_line_edits.py
+        run: PROJECT=sympy python3 -m unittest discover -v -s eval/m28 -p 'test_*.py'
       - name: Validate disjoint inputs and both test controls
         run: |
           set -euo pipefail
@@ -41,47 +42,10 @@ jobs:
           else
             sed '/^python3 eval\/m28\/check.py prepare/d' eval/m28/prepare.sh | bash
           fi
-          git worktree add --detach /tmp/previous c37739a89cc90202e75b52850a64a82be0be5ac5
-          (cd /tmp/previous && go build -o /tmp/oldpack ./eval/m28)
-          mv /tmp/pack /tmp/candidate
-          cat >/tmp/pack <<'SH'
-          #!/bin/bash
-          set -euo pipefail
-          /tmp/oldpack "$@" >/dev/null
-          mv "$2.lines" "$2.old"
-          exec /tmp/candidate "$@"
-          SH
-          chmod +x /tmp/pack
-          PYTHONPATH=eval/m28 python3 - <<'PY'
-          import check as c, json, coverage214 as cov, pilot214 as p
-          c.ROOT.mkdir()
-          cases=list(cov.fresh(c.get_tasks()))
-          print('AVAILABLE',len(cases))
-          count=0
-          for r in cases[:12]:
-              k=r['instance_id']
-              if c.PROJECT!='xarray' and k not in ('django__django-16145','sympy__sympy-20590'): continue
-              git=['git','--git-dir=/tmp/public.git']
-              if c.sp.run(git+['cat-file','-e',r['base_commit']+'^{tree}']).returncode:
-                  c.sp.run(git+['fetch','--no-tags','origin',r['base_commit']],check=True)
-              if c.prepare(r)!=k: continue
-              count+=1
-              d=c.ROOT/k
-              for version in ['issue.lines','issue.old']:
-                  for arm,v in json.loads((d/version).read_text()).items():
-                      x=p.bounded(v,p.LIMIT-len(p.prefix(r['problem_statement']).encode()))
-                      src=r['source']
-                      print('VISIBILITY',k,version,arm,src,'header',src in v['Digests'],'body',src in v['Spans'],'visible',src in x['Spans'],len(x['Spans']))
-              if count>=2: break
-          PY
-      - name: Check available diagnostic models
-        if: matrix.project == 'django'
+          python3 eval/m28/pilot215.py prepare
+      - name: Compare inputs under a fixed prompt byte limit
         env:
           FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
-        run: |
-          python3 - <<'PY'
-          import json,os,re,urllib.request as u
-          req=u.Request('https://www.freeai.com/api/v1/models',headers={'Authorization':'Bearer '+os.environ['FREEAI_API_KEY']})
-          with u.urlopen(req,timeout=30) as r:
-              print('MODELS',[m['id'] for m in json.load(r)['data'] if re.fullmatch('cheaperinference/[a-zA-Z0-9._-]+',m['id'])][:25])
-          PY
+        run: python3 eval/m28/pilot215.py run
+      - name: Score proposals in isolated containers without credentials
+        run: python3 eval/m28/pilot215.py score
