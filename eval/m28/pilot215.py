@@ -100,6 +100,8 @@ def prepare():
     c.ROOT.mkdir()
     ids=[]
     for r in list(audit.fresh(c.get_tasks()))[:12]:
+        if os.getenv('FLINT_CHECK') == '1' and r['instance_id']!='pydata__xarray-7393':
+            continue
         k=r['instance_id']
         if c.PROJECT=='sympy' and k!='sympy__sympy-20590':
             continue
@@ -180,6 +182,8 @@ def score(k):
 
 
 if __name__=='__main__':
+    if os.getenv('FLINT_CHECK') == '1':
+        retry.MODEL='flint-v1.1'
     if sys.argv[1]=='prepare':
         prepare()
     else:
