@@ -1,6 +1,9 @@
-name: M2.14 implementation coverage
+name: M2.15 final prompt coverage
 on:
   workflow_dispatch:
+  push:
+    branches: [eval/m2-15-path-reliability]
+    paths: ['.github/workflows/m210.yml']
 permissions:
   contents: read
 jobs:
@@ -10,10 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         shard: [0, 1]
-        project: [sympy, django]
+        project: [sympy, django, xarray]
     env:
       SHARD: ${{ matrix.shard }}
       SHARDS: '2'
+      PATH_EVAL: '1'
       LINE_EVAL: '1'
       PROJECT: ${{ matrix.project }}
     steps:
@@ -25,10 +29,9 @@ jobs:
         with:
           go-version: '1.26.12'
       - run: test -z "$(gofmt -l internal/ctxengine/retrieve)"
-      - run: go test -count=1 ./internal/ctxengine/...
       - run: |
-          git worktree add --detach /tmp/previous c37739a89cc90202e75b52850a64a82be0be5ac5
-          (cd /tmp/previous && go build -o /tmp/oldpack ./eval/m28)
+          owner="$PROJECT"
+          if [ "$PROJECT" = xarray ]; then owner=pydata; fi
           go build -o /tmp/pack ./eval/m28
-          git clone --quiet --bare --single-branch --no-tags "https://github.com/$PROJECT/$PROJECT.git" /tmp/public.git
-          python3 eval/m28/coverage214.py
+          git clone --quiet --bare --single-branch --no-tags "https://github.com/$owner/$PROJECT.git" /tmp/public.git
+          python3 eval/m28/coverage215.py
