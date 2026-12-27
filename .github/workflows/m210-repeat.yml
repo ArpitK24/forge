@@ -1,6 +1,9 @@
-name: M2.14 disjoint repair pilot
+name: M2.15 path and environment checks
 on:
   workflow_dispatch:
+  push:
+    branches: [eval/m2-15-path-reliability]
+    paths: ['.github/workflows/m210-repeat.yml']
 permissions:
   contents: read
 jobs:
@@ -10,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [sympy, django]
+        project: [sympy, django, xarray]
     env:
       LINE_EVAL: '1'
       PROJECT: ${{ matrix.project }}
@@ -28,7 +31,16 @@ jobs:
       - name: Validate disjoint inputs and both test controls
         run: |
           set -euo pipefail
-          sed '/^python3 eval\/m28\/check.py prepare/d' eval/m28/prepare.sh | bash
+          if [ "$PROJECT" = xarray ]; then
+            go build -o /tmp/pack ./eval/m28
+            git clone --bare --quiet --single-branch --no-tags https://github.com/pydata/xarray.git /tmp/public.git
+            docker build -q -t pilot-python - <<'DOCKER'
+          FROM python:3.10-slim
+          RUN pip install --no-cache-dir numpy==1.23.5 pandas==1.5.3 pytest==7.4.4 packaging==23.2 scipy==1.10.1 cftime==1.6.4 hypothesis==6.98.0
+          DOCKER
+          else
+            sed '/^python3 eval\/m28\/check.py prepare/d' eval/m28/prepare.sh | bash
+          fi
           git worktree add --detach /tmp/previous c37739a89cc90202e75b52850a64a82be0be5ac5
           (cd /tmp/previous && go build -o /tmp/oldpack ./eval/m28)
           mv /tmp/pack /tmp/candidate
@@ -40,10 +52,37 @@ jobs:
           exec /tmp/candidate "$@"
           SH
           chmod +x /tmp/pack
-          python3 eval/m28/pilot214.py prepare
-      - name: Compare inputs under a fixed prompt byte limit
+          cd eval/m28
+          python3 - <<'PY'
+          import check as c, json, coverage214 as cov, pilot214 as p
+          c.ROOT.mkdir()
+          cases=list(cov.fresh(c.get_tasks()))
+          print('AVAILABLE',len(cases))
+          count=0
+          for r in cases[:12]:
+              k=r['instance_id']
+              if c.PROJECT!='xarray' and k not in ('django__django-16145','sympy__sympy-20590'): continue
+              git=['git','--git-dir=/tmp/public.git']
+              if c.sp.run(git+['cat-file','-e',r['base_commit']+'^{tree}']).returncode:
+                  c.sp.run(git+['fetch','--no-tags','origin',r['base_commit']],check=True)
+              if c.prepare(r)!=k: continue
+              count+=1
+              d=c.ROOT/k
+              for version in ['issue.lines','issue.old']:
+                  for arm,v in json.loads((d/version).read_text()).items():
+                      x=p.bounded(v,p.LIMIT-len(p.prefix(r['problem_statement']).encode()))
+                      src=r['source']
+                      print('VISIBILITY',k,version,arm,src,'header',src in v['Digests'],'body',src in v['Spans'],'visible',src in x['Spans'],len(x['Spans']))
+              if count>=2: break
+          PY
+      - name: Check available diagnostic models
+        if: matrix.project == 'django'
         env:
           FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY || secrets.FREEAI_KEY || secrets.FREE_AI_API_KEY }}
-        run: python3 eval/m28/pilot214.py run
-      - name: Score proposals in isolated containers without credentials
-        run: python3 eval/m28/pilot214.py score
+        run: |
+          python3 - <<'PY'
+          import json,os,re,urllib.request as u
+          req=u.Request('https://www.freeai.com/api/v1/models',headers={'Authorization':'Bearer '+os.environ['FREEAI_API_KEY']})
+          with u.urlopen(req,timeout=30) as r:
+              print('MODELS',[m['id'] for m in json.load(r)['data'] if re.fullmatch('cheaperinference/[a-zA-Z0-9._-]+',m['id'])][:25])
+          PY
