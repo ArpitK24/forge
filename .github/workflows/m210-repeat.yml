@@ -52,8 +52,7 @@ jobs:
           exec /tmp/candidate "$@"
           SH
           chmod +x /tmp/pack
-          cd eval/m28
-          python3 - <<'PY'
+          PYTHONPATH=eval/m28 python3 - <<'PY'
           import check as c, json, coverage214 as cov, pilot214 as p
           c.ROOT.mkdir()
           cases=list(cov.fresh(c.get_tasks()))
