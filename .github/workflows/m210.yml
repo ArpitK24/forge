@@ -1,9 +1,6 @@
 name: M2.15 final prompt coverage
 on:
   workflow_dispatch:
-  push:
-    branches: [eval/m2-15-path-reliability]
-    paths: ['.github/workflows/m210.yml']
 permissions:
   contents: read
 jobs:
