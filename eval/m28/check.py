@@ -93,6 +93,7 @@ def prepare(r):
 
 
 def get_tasks():
+    owner = 'pydata' if PROJECT == 'xarray' else PROJECT
     rows = []
     for offset in range(0, 500, 100):
         url = ('https://datasets-server.huggingface.co/rows?dataset=princeton-nlp%2FSWE-bench_Verified'
@@ -108,7 +109,7 @@ def get_tasks():
                 time.sleep(5 * (i+1))
         for item in page['rows']:
             r = item['row']
-            if r['repo'] != f'{PROJECT}/{PROJECT}' or not re.fullmatch(f'{PROJECT}__{PROJECT}-[0-9]+',r['instance_id']):
+            if r['repo'] != f'{owner}/{PROJECT}' or not re.fullmatch(f'{owner}__{PROJECT}-[0-9]+',r['instance_id']):
                 continue
             if PROJECT == 'sympy' and int(r['instance_id'].split('-')[-1]) in PILOT:
                 continue
@@ -120,7 +121,7 @@ def get_tasks():
                     break
                 r[attr] = paths[0]
             else:
-                test_prefix = 'tests/' if PROJECT=='django' else 'sympy/'
+                test_prefix = 'tests/' if PROJECT=='django' else PROJECT+'/'
                 if (r['source'].startswith(PROJECT+'/') and '/tests/' not in r['source']
                         and r['testfile'].startswith(test_prefix)
                         and (PROJECT=='django' or '/tests/' in r['testfile'])):
