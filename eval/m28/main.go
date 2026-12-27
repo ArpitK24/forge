@@ -37,6 +37,9 @@ func main() {
 		out[name] = r.Pack.Text
 		if os.Getenv("LINE_EVAL") == "1" {
 			views[name] = numbered(c, r.Pack.Text)
+			if os.Getenv("PATH_EVAL") == "1" {
+				views[name+"Extra"] = missingBodies(c, r.Files, r.Symbols, views[name])
+			}
 		}
 	}
 	if len(views) != 0 {
@@ -134,4 +137,38 @@ func numbered(c *retrieve.Corpus, pack string) view {
 	}
 	v.Text = b.String()
 	return v
+}
+
+// Collect bounded alternatives only from files ranked by this retriever.
+// Scoring metadata and test patches have not been loaded into the snapshot.
+func missingBodies(c *retrieve.Corpus, files, symbols []string, shown view) view {
+	rank := make(map[string]int)
+	for i, id := range symbols {
+		if _, exists := rank[id]; !exists {
+			rank[id] = i
+		}
+	}
+	var pack strings.Builder
+	seen := make(map[string]bool)
+	for _, path := range files[:min(len(files), 20)] {
+		if seen[path] || len(shown.Spans[path]) > 0 || !strings.HasPrefix(path, os.Getenv("PROJECT")+"/") ||
+			!strings.HasSuffix(path, ".py") || strings.Contains(path, "/tests/") || !c.Has(path) {
+			continue
+		}
+		seen[path] = true
+		best := len(symbols)
+		var body string
+		for _, ch := range index.Chunks(path, []byte(c.Content(path))) {
+			i, ok := rank[ch.SymbolID(path)]
+			if !ok || i >= best || ch.Name == "" || len(ch.Text) > 4096 || ch.Text == "" {
+				continue
+			}
+			best = i
+			body = fmt.Sprintf("=== %s ===\n-- %s L%d-%d\n%s", path, ch.Name, ch.Start, ch.End, ch.Text)
+		}
+		if pack.Len()+len(body) <= 8192 {
+			pack.WriteString(body)
+		}
+	}
+	return numbered(c, pack.String())
 }
