@@ -1,9 +1,6 @@
-name: M2.15 Flint xarray diagnostic
+name: M2.15 paired path reliability
 on:
   workflow_dispatch:
-  push:
-    branches: [eval/m2-15-path-reliability]
-    paths: ['.github/workflows/m210-repeat.yml']
 permissions:
   contents: read
 jobs:
@@ -13,9 +10,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [xarray]
+        project: [sympy, django, xarray]
     env:
-      FLINT_CHECK: '1'
       PATH_EVAL: '1'
       LINE_EVAL: '1'
       PROJECT: ${{ matrix.project }}
