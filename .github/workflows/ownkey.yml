@@ -1,0 +1,96 @@
+name: OwnKey review
+
+# Opt-in advisory review. Keep normal Forge CI and branch protection unchanged.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ownkey-${{ github.event.pull_request.number || github.event.issue.number }}
+  queue: max
+
+jobs:
+  review:
+    if: >-
+      vars.OWNKEY_ENABLED == 'true' &&
+      (
+        (github.event_name == 'pull_request' &&
+         github.event.pull_request.head.repo.full_name == github.repository &&
+         github.event.pull_request.user.login == github.repository_owner &&
+         !github.event.pull_request.draft) ||
+        (github.event_name == 'issue_comment' &&
+         github.event.issue.pull_request &&
+         github.event.comment.user.login == github.repository_owner &&
+         contains(github.event.comment.body, '@ownkey')) ||
+        (github.event_name == 'pull_request_review_comment' &&
+         github.event.pull_request.head.repo.full_name == github.repository &&
+         github.event.comment.user.login == github.repository_owner &&
+         contains(github.event.comment.body, '@ownkey'))
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check trusted PR and provider key
+        id: preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          OWNKEY_API_KEY: ${{ secrets.OWNKEY_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "::error::Missing or invalid PR number."
+            exit 1
+          fi
+
+          pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+            --jq '[.head.repo.full_name, .base.ref, .state, (.draft|tostring), .user.login] | @tsv')"
+          IFS=$'\t' read -r head_repo base_ref state draft author <<< "$pr"
+          if [[ "$head_repo" != "$GITHUB_REPOSITORY" || "$base_ref" != main || \
+                "$state" != open || "$draft" != false || "$author" != "$GITHUB_REPOSITORY_OWNER" ]]; then
+            echo "::notice::OwnKey pilot only reviews open, ready PRs from the repository owner's own branches into main."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ -z "$OWNKEY_API_KEY" ]]; then
+            echo "::error::Set the OWNKEY_API_KEY repository Actions secret before enabling OwnKey."
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        if: steps.preflight.outputs.ready == 'true'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run OwnKey
+        if: steps.preflight.outputs.ready == 'true'
+        # Runtime code from the reviewed #27 merge; CLI explicitly pinned
+        # to the 1.7.0 package. Enable only after it is published.
+        uses: ArpitK24/OwnKey@bfd2e39b7c2ba8d90792b7f574e09bade6d91e03
+        with:
+          version: '1.7.0'
+          provider: ${{ vars.OWNKEY_PROVIDER || 'ollama' }}
+          api-key: ${{ secrets.OWNKEY_API_KEY }}
+          endpoint: ${{ vars.OWNKEY_ENDPOINT || ((vars.OWNKEY_PROVIDER == '' || vars.OWNKEY_PROVIDER == 'ollama') && 'https://ollama.com' || '') }}
+          model: ${{ vars.OWNKEY_MODEL || ((vars.OWNKEY_PROVIDER == '' || vars.OWNKEY_PROVIDER == 'ollama') && 'gpt-oss:120b' || '') }}
+          severity: medium
+          max-files: '25'
+          max-steps: '6'
+          comment: 'true'
+          fail-on: ''
+          upload-sarif: 'false'
