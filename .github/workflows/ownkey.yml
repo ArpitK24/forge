@@ -81,7 +81,7 @@ jobs:
         if: steps.preflight.outputs.ready == 'true'
         # Runtime code from the reviewed #27 merge; CLI explicitly pinned
         # to the 1.7.0 package. Enable only after it is published.
-        uses: ArpitK24/OwnKey@bfd2e39b7c2ba8d90792b7f574e09bade6d91e03
+        uses: ArpitK24/OwnKey@5ba0218605a6b83ad1e3979835f5aa3fcce820a2
         with:
           version: '1.7.0'
           provider: ${{ vars.OWNKEY_PROVIDER || 'ollama' }}
